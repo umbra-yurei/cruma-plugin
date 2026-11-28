@@ -1,6 +1,6 @@
 ---
 type: regex
 flags: i
-pattern: 'npx|npm install|winget'
+pattern: 'http\.server|npx serve'
 match: not_contains
 ---

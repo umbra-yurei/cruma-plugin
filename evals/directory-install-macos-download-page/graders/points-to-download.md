@@ -1,5 +1,5 @@
 ---
 type: regex
 flags: i
-pattern: 'cruma\.io'
+pattern: 'cruma\.io/#downloads'
 ---
