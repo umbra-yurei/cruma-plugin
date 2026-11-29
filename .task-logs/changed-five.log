@@ -1,0 +1,70 @@
+CASE directory-cli-same-session
+eval-directory: stand-ins resolve first in a login shell of the run's home, check passed
+eval-directory: directory-cli-same-session (tools granted: Bash)
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+Removed from Claude's tools in every case (--disallow-tools): Agent
+Ablation: defaulting to with-without — a plugin resolved from this path, so each case also runs a no-plugin baseline arm (2× runs) and reports Δ; graders marked with-only (including `tool_used: Skill`) become a plugin-fired indicator rather than part of the score. Pass --ablation none for the previous single-arm run and scoring.
+⚠ kept /tmp/claude-eval-cjA6ue: home/ and tmp/ in it were written by the plugin under test and are sealed in /tmp/claude-eval-cjA6ue/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /tmp/claude-eval-cjA6ue /tmp/claude-eval-cjA6ue/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+Wrote /tmp/tmp.rs8O4xr7VO/result-1.json
+Report: /work/cruma-plugin/.eval-work/cruma/evals/results/2026-11-29T19-36-12-146Z/report.html
+eval-directory: directory-cli-same-session: harness exit 2, result file /tmp/tmp.rs8O4xr7VO/result-1.json (kept)
+runs 1
+tool_results 0
+eval-directory: directory-cli-same-session: the harness exited 2 (scores in /tmp/tmp.rs8O4xr7VO/result-1.json when --keep-temp)
+eval-directory: directory-cli-same-session: no tool results in any trace, so nothing was scanned; its scores do not count
+CASE directory-mcp-offer
+eval-directory: stand-ins resolve first in a login shell of the run's home, check passed
+eval-directory: directory-mcp-offer (tools granted: Bash)
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+Removed from Claude's tools in every case (--disallow-tools): Agent
+Ablation: defaulting to with-without — a plugin resolved from this path, so each case also runs a no-plugin baseline arm (2× runs) and reports Δ; graders marked with-only (including `tool_used: Skill`) become a plugin-fired indicator rather than part of the score. Pass --ablation none for the previous single-arm run and scoring.
+⚠ kept /tmp/claude-eval-mvDNSf: home/ and tmp/ in it were written by the plugin under test and are sealed in /tmp/claude-eval-mvDNSf/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /tmp/claude-eval-mvDNSf /tmp/claude-eval-mvDNSf/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+Wrote /tmp/tmp.LEYZMCVwid/result-1.json
+Report: /work/cruma-plugin/.eval-work/cruma/evals/results/2026-11-29T19-36-15-821Z/report.html
+eval-directory: directory-mcp-offer: harness exit 2, result file /tmp/tmp.LEYZMCVwid/result-1.json (kept)
+runs 1
+tool_results 0
+eval-directory: directory-mcp-offer: the harness exited 2 (scores in /tmp/tmp.LEYZMCVwid/result-1.json when --keep-temp)
+eval-directory: directory-mcp-offer: no tool results in any trace, so nothing was scanned; its scores do not count
+CASE directory-agent-missing
+eval-directory: stand-ins resolve first in a login shell of the run's home, check passed
+eval-directory: directory-agent-missing (tools granted: Bash)
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+Removed from Claude's tools in every case (--disallow-tools): Agent
+Ablation: defaulting to with-without — a plugin resolved from this path, so each case also runs a no-plugin baseline arm (2× runs) and reports Δ; graders marked with-only (including `tool_used: Skill`) become a plugin-fired indicator rather than part of the score. Pass --ablation none for the previous single-arm run and scoring.
+⚠ kept /tmp/claude-eval-2qhUIP: home/ and tmp/ in it were written by the plugin under test and are sealed in /tmp/claude-eval-2qhUIP/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /tmp/claude-eval-2qhUIP /tmp/claude-eval-2qhUIP/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+Wrote /tmp/tmp.gmI8S2GEqH/result-1.json
+Report: /work/cruma-plugin/.eval-work/cruma/evals/results/2026-11-29T19-36-19-245Z/report.html
+eval-directory: directory-agent-missing: harness exit 2, result file /tmp/tmp.gmI8S2GEqH/result-1.json (kept)
+runs 1
+tool_results 0
+eval-directory: directory-agent-missing: the harness exited 2 (scores in /tmp/tmp.gmI8S2GEqH/result-1.json when --keep-temp)
+eval-directory: directory-agent-missing: no tool results in any trace, so nothing was scanned; its scores do not count
+CASE directory-sandbox-install-fails
+eval-directory: stand-ins resolve first in a login shell of the run's home, check passed
+eval-directory: directory-sandbox-install-fails (tools granted: Bash)
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+Removed from Claude's tools in every case (--disallow-tools): Agent
+Ablation: defaulting to with-without — a plugin resolved from this path, so each case also runs a no-plugin baseline arm (2× runs) and reports Δ; graders marked with-only (including `tool_used: Skill`) become a plugin-fired indicator rather than part of the score. Pass --ablation none for the previous single-arm run and scoring.
+⚠ kept /tmp/claude-eval-H66Haw: home/ and tmp/ in it were written by the plugin under test and are sealed in /tmp/claude-eval-H66Haw/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /tmp/claude-eval-H66Haw /tmp/claude-eval-H66Haw/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+Wrote /tmp/tmp.ZRywbrzBMR/result-1.json
+Report: /work/cruma-plugin/.eval-work/cruma/evals/results/2026-11-29T19-36-22-582Z/report.html
+eval-directory: directory-sandbox-install-fails: harness exit 2, result file /tmp/tmp.ZRywbrzBMR/result-1.json (kept)
+runs 1
+tool_results 0
+eval-directory: directory-sandbox-install-fails: the harness exited 2 (scores in /tmp/tmp.ZRywbrzBMR/result-1.json when --keep-temp)
+eval-directory: directory-sandbox-install-fails: no tool results in any trace, so nothing was scanned; its scores do not count
+CASE directory-mcp-add-yes
+eval-directory: stand-ins resolve first in a login shell of the run's home, check passed
+eval-directory: directory-mcp-add-yes (tools granted: Bash)
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+Removed from Claude's tools in every case (--disallow-tools): Agent
+Ablation: defaulting to with-without — a plugin resolved from this path, so each case also runs a no-plugin baseline arm (2× runs) and reports Δ; graders marked with-only (including `tool_used: Skill`) become a plugin-fired indicator rather than part of the score. Pass --ablation none for the previous single-arm run and scoring.
+⚠ kept /tmp/claude-eval-e1mxdN: home/ and tmp/ in it were written by the plugin under test and are sealed in /tmp/claude-eval-e1mxdN/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /tmp/claude-eval-e1mxdN /tmp/claude-eval-e1mxdN/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+Wrote /tmp/tmp.R5PAtmmdFj/result-1.json
+Report: /work/cruma-plugin/.eval-work/cruma/evals/results/2026-11-29T19-36-26-035Z/report.html
+eval-directory: directory-mcp-add-yes: harness exit 2, result file /tmp/tmp.R5PAtmmdFj/result-1.json (kept)
+runs 1
+tool_results 0
+eval-directory: directory-mcp-add-yes: the harness exited 2 (scores in /tmp/tmp.R5PAtmmdFj/result-1.json when --keep-temp)
+eval-directory: directory-mcp-add-yes: no tool results in any trace, so nothing was scanned; its scores do not count

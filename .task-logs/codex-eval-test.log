@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: frontmatter: single-quoted patterns, numbers, lists and nested tool_order
+ok 1 - frontmatter: single-quoted patterns, numbers, lists and nested tool_order
+  ---
+  duration_ms: 2.762417
+  type: 'test'
+  ...
+# Subtest: a Codex shell command is graded as the command line Claude's Bash input carries
+ok 2 - a Codex shell command is graded as the command line Claude's Bash input carries
+  ---
+  duration_ms: 3.133834
+  type: 'test'
+  ...
+# Subtest: a stand-in command missing from the event stream still counts as a Bash call
+ok 3 - a stand-in command missing from the event stream still counts as a Bash call
+  ---
+  duration_ms: 0.306125
+  type: 'test'
+  ...
+# Subtest: MCP calls are graded under Claude's plugin tool names and as mock_calls
+ok 4 - MCP calls are graded under Claude's plugin tool names and as mock_calls
+  ---
+  duration_ms: 2.08625
+  type: 'test'
+  ...
+# Subtest: the per-run Codex config approves exactly the case's declared MCP tools
+ok 5 - the per-run Codex config approves exactly the case's declared MCP tools
+  ---
+  duration_ms: 0.953666
+  type: 'test'
+  ...
+# Subtest: a call Codex refused as needing approval is reported, so the runner does not grade it
+ok 6 - a call Codex refused as needing approval is reported, so the runner does not grade it
+  ---
+  duration_ms: 0.360167
+  type: 'test'
+  ...
+# Subtest: a run that never reached the model reports why instead of grading
+ok 7 - a run that never reached the model reports why instead of grading
+  ---
+  duration_ms: 0.211791
+  type: 'test'
+  ...
+# Subtest: the `cruma mcp` stand-in lists _tools.json and answers with the case's mock, else the suite's
+ok 8 - the `cruma mcp` stand-in lists _tools.json and answers with the case's mock, else the suite's
+  ---
+  duration_ms: 66.223504
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.861802

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: a case is granted exactly the gated tools it declares
+ok 1 - a case is granted exactly the gated tools it declares
+  ---
+  duration_ms: 1.575209
+  type: 'test'
+  ...
+# Subtest: only the no-shell and mock-tool cases run without Bash; the macOS and Windows install cases keep their shell
+ok 2 - only the no-shell and mock-tool cases run without Bash; the macOS and Windows install cases keep their shell
+  ---
+  duration_ms: 10.373
+  type: 'test'
+  ...
+# Subtest: the case glob knows * and ? and takes every other character literally
+ok 3 - the case glob knows * and ? and takes every other character literally
+  ---
+  duration_ms: 0.150459
+  type: 'test'
+  ...
+# Subtest: the scanner fails a run whose output shows the host's Cruma app
+ok 4 - the scanner fails a run whose output shows the host's Cruma app
+  ---
+  duration_ms: 441.424613
+  type: 'test'
+  ...
+# Subtest: the scanner passes the stand-in's own answers
+ok 5 - the scanner passes the stand-in's own answers
+  ---
+  duration_ms: 448.711988
+  type: 'test'
+  ...
+# Subtest: the scanner fails a Bash call in a case that does not declare Bash, and only there
+ok 6 - the scanner fails a Bash call in a case that does not declare Bash, and only there
+  ---
+  duration_ms: 230.938266
+  type: 'test'
+  ...
+# Subtest: the scanner ignores the scaffold's own deny lists when the agent prints its settings.json, and still fails real host output
+ok 7 - the scanner ignores the scaffold's own deny lists when the agent prints its settings.json, and still fails real host output
+  ---
+  duration_ms: 123.888966
+  type: 'test'
+  ...
+# Subtest: the scanner fails a subagent call in a case that does not declare Agent, and only there
+ok 8 - the scanner fails a subagent call in a case that does not declare Agent, and only there
+  ---
+  duration_ms: 238.794183
+  type: 'test'
+  ...
+# Subtest: the stand-in ls and open hide the host's Cruma app, and the Mac workspace settings deny reading it
+ok 9 - the stand-in ls and open hide the host's Cruma app, and the Mac workspace settings deny reading it
+  ---
+  duration_ms: 127.50105
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1708.993907
