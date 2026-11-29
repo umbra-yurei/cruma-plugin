@@ -47,9 +47,7 @@ session or chat. Worked examples:
   start a new session.
 - **Codex:** `codex mcp add cruma-cloud --url https://mcp.cruma.io/mcp`, then
   `codex mcp login cruma-cloud` to sign in, then start a new session. Give the
-  URL with no trailing slash: Codex builds its sign-in callback from it. With
-  the marketplace added, `codex plugin add cruma-cloud@cruma-plugin` installs
-  the same server.
+  URL with no trailing slash: Codex builds its sign-in callback from it.
 
 Use the local `cruma` tools instead when publishing a local port or folder or
 driving the user's local desktop or headless agent. The cloud server does not
