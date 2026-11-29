@@ -116,8 +116,9 @@ declares no connectors.
 - **Stores:** nothing. The plugin keeps no files or state. Optional basic-auth
   credentials go to the local agent only. (`cruma` keeps its own identity and
   certificates in its cache directory; see the [security chapter](https://cruma.io/book/cruma-tunnels/security).)
-- **Privacy policy:** https://cruma.io/privacy (declared as `privacyPolicyUrl` in
-  `.claude-plugin/plugin.json`).
+- **Privacy policy:** https://cruma.io/privacy (given in the directory
+  submission form; the manifests don't declare `privacyPolicyUrl`, because the
+  directory's automated review blocks on that key).
 
 ### Submitting the `cruma` plugin to the directory
 
@@ -422,7 +423,7 @@ claude plugin eval .eval-work/cruma-local --trust-plugin --scaffold --case sign-
 
 `node scripts/check-plugin.mjs` checks that `plugins/cruma` (the directory plugin) has no
 `.mcp.json`, `mcp.json`, `mcp/`, hooks, scripts or binaries and only the `agent` skill,
-that its skill carries the consent-gated `claude mcp add` command and a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, that the Claude manifests carry `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
+that its skill carries the consent-gated `claude mcp add` command and a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, that the Claude manifests do not declare `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
 `cruma` server and runs a file inside the plugin, that its `mcp.json` (read by Codex) declares only
 `cruma` and runs the same file, that only `plugins/cruma-cloud`
 declares the cloud server, the skills are named after their directories, `board` and
