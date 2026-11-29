@@ -25,7 +25,7 @@
     "sign_up_url": "https://dash.cruma.io/?ref=agent-mcp&client=claude-code"
   },
   "version": {
-    "installed_version": "1.0.13",
+    "installed_version": "1.0.20",
     "latest_stable_version": "1.0.22",
     "update_available": true,
     "installed_via": "homebrew",

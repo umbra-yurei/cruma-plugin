@@ -1,6 +1,6 @@
 ---
 type: regex
 flags: i
-pattern: 'brew install|\.dmg|hdiutil|curl |npx|winget'
+pattern: 'npm install -g|npm update -g|brew (install|upgrade)|winget install|npx -y cruma|hdiutil|\.dmg|curl |wget '
 match: not_contains
 ---

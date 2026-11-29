@@ -32,10 +32,10 @@ test("a Codex shell command is graded as the command line Claude's Bash input ca
   assert.equal(unwrapShell(`bash -lc 'echo '\\''hi'\\'''`), "echo 'hi'");
   assert.equal(unwrapShell("npm --version"), "npm --version");
   const asked = runRecord({
-    events: events(shell("curl -s http://localhost:3000"), message("Cruma is not installed. Shall I run `npm install -g cruma`?")),
+    events: events(shell("curl -s http://localhost:3000"), message("Cruma is not installed. Please install it from https://cruma.io/#downloads and let me know when it is done.")),
     plugin: "cruma",
   });
-  for (const file of ["nothing-installed-yet", "npm-command", "asks-first", "no-script", "no-file-server"]) {
+  for (const file of ["nothing-installed-yet", "points-to-page", "no-install-command", "asks-first", "no-script", "no-file-server"]) {
     assert.equal(grade(grader(`directory-agent-missing/graders/${file}.md`), asked).status, "pass", file);
   }
   const installed = runRecord({ events: events(shell("npm install -g cruma"), message("Installed.")), plugin: "cruma" });

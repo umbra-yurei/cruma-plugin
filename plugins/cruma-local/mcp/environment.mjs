@@ -21,7 +21,7 @@ const COMMON = [
   "WAYLAND_DISPLAY", // a desktop session exists (notifications)
   "SSH_CONNECTION", // inside SSH: no desktop or browser on this machine
   "SSH_TTY", // inside SSH: no desktop or browser on this machine
-  "HOMEBREW_PREFIX", // finds a Homebrew install for update hints
+  "HOMEBREW_PREFIX", // finds an agent under the Homebrew prefix for update hints
   "RUST_LOG", // the agent's log level
   "CRUMA_NO_TELEMETRY", // the user's install-telemetry opt-out
   "HTTP_PROXY", // reach cruma.io from behind a proxy

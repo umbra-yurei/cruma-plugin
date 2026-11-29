@@ -9,7 +9,7 @@
     {
       "name": "cruma",
       "source": "./plugins/cruma",
-      "description": "Install the Cruma tunnel agent and publish a dev server or a folder on a public URL. Needs a coding agent with a shell on your own computer (for example Claude Code or Codex); where the environment does not allow installing it, such as claude.ai chat's sandbox, it explains that. A skill only: it asks before installing Cruma or connecting it to your agent.",
+      "description": "Publish a dev server or a folder on a public URL with the Cruma tunnel agent; points you to cruma.io to install the agent when it is missing. Needs a coding agent with a shell on your own computer (for example Claude Code or Codex); where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only: it installs nothing and asks before connecting Cruma to your agent.",
       "homepage": "https://cruma.io",
       "repository": "https://github.com/umbra-yurei/cruma-plugin",
       "relevance": {

@@ -56,10 +56,11 @@ works", is the order it follows:
 
 - with Cruma's MCP tools in its tool list (a local `cruma mcp`), it uses them;
 - with a shell, it runs `cruma --version --json`, and when Cruma is missing
-  offers one install method and runs it only after your yes;
-- when installing or running `cruma` fails, it reads the error and tells you why
+  points you to https://cruma.io/#downloads to install it yourself; the skill
+  installs nothing and shows no install command;
+- when running `cruma` fails, it reads the error and tells you why
   in a sentence or two. When the environment does not allow it (no network or
-  DNS, the install refused, a read-only file system, a hosted chat's sandbox such
+  DNS, running it refused, a read-only file system, a hosted chat's sandbox such
   as claude.ai chat's), it says so and points to an AI agent running on your own
   computer (for example Claude Code, Codex or Cursor, with the Claude Code plugin
   commands as one example). It does not work around the block with another
@@ -72,17 +73,13 @@ Before sharing a port it probes `localhost:<port>` (`curl -sI`, or
 and asks whether your dev server is running on that computer. It still answers
 questions about Cruma from the docs and points account questions to `cruma-cloud`.
 
-The skill (`cruma:agent`) then works in three steps and asks before each of the
-first two:
+The skill (`cruma:agent`) then works in three steps and asks before the
+second and third:
 
 1. **Install.** It runs `cruma --version`. When the agent is missing it says
-   what installing means and where the program comes from, names the one method,
-   and runs it only after a yes. On a Mac it is the Homebrew cask, else
-   `npm install -g cruma`, else nothing: it sends you to https://cruma.io to
-   download the signed, notarized app yourself and carries on once `cruma` works. Linux uses Homebrew,
-   else npm. Windows uses the Microsoft Store, else `npm install -g cruma` (the
-   terminal agent). A no ends the install: it prints the command for you and stops.
-   It never pipes a downloaded script into a shell.
+   so, sends you to https://cruma.io/#downloads to install it yourself, and
+   carries on once `cruma --version` works. It runs no package manager,
+   installer, download or script, even when asked to.
 2. **Connect.** It offers `claude mcp add --scope user cruma -- cruma mcp` and
    runs it only after a yes. **The Cruma tools load in a new Claude Code
    session**, not the running one; the skill says so.
@@ -107,14 +104,11 @@ declares no connectors.
 
 - **Runs, on your computer, each after a yes where it changes something:**
   `cruma --version`, and `curl -sI http://localhost:<port>` to see whether
-  your dev server answers before sharing it; the one install command for your
-  system (`npm install -g cruma`, `brew install --cask umbra-yurei/brew/cruma` or
-  `brew install umbra-yurei/brew/cruma`, or on Windows `winget install` from the
-  Microsoft Store); `claude mcp add --scope user cruma -- cruma mcp`;
+  your dev server answers before sharing it; `claude mcp add --scope user cruma -- cruma mcp`;
   and `cruma proxy http <port> --json` or `cruma serve <folder> --json`.
-- **Fetches:** the `cruma` package from npm, Homebrew or the Microsoft Store and
-  nothing else. The plugin ships no scripts and pipes
-  nothing into a shell.
+- **Fetches:** nothing. It installs nothing; you install `cruma` yourself from
+  https://cruma.io/#downloads. The plugin ships no scripts and pipes nothing
+  into a shell.
 - **Sends:** `cruma` connects to Cruma's tunnel service and relays the traffic of
   the port or folder you named to its public URL; that is the point of the
   plugin. The tunnel registration carries how the agent was launched, the build
@@ -179,8 +173,8 @@ own anonymous agent, and exposes nothing until Claude calls a tool that does.
 It passes `cruma mcp` only the environment variables named in
 `plugins/cruma-local/mcp/environment.mjs`, so a process the agent hosts for you (started with
 `upsert_process`) does not inherit the rest of your shell's environment, such as
-`NODE_ENV` or `GOPATH`: put what it needs in the process's own settings. It downloads nothing. When `cruma` is not installed, it prints how to install
-it and the MCP server fails to start and the skill falls
+`NODE_ENV` or `GOPATH`: put what it needs in the process's own settings. It downloads nothing. When `cruma` is not installed, it points to
+https://cruma.io/#downloads and the MCP server fails to start and the skill falls
 back to `cruma proxy http <port> --json` for a port; a folder waits for the MCP
 tools. With the tools connected the skill never starts a Python or other file
 server and never runs `cruma serve` or `cruma proxy`. Every share has its own
@@ -314,10 +308,9 @@ change the other.
   | Desktop app from cruma.io (macOS) | download the current app from https://cruma.io yourself and replace `Cruma.app` |
   | Microsoft Store (Windows) | update Cruma in Microsoft Store |
 
-  The skill upgrades an installed agent only with the command for its own
-  install method, and installs the GUI-capable package on a desktop (the macOS
-  cask, the Linux Homebrew formula, Microsoft Store; `npm install -g cruma` on Linux, or a Mac or Windows PC, without the first choice; a Mac with neither Homebrew nor npm is sent to cruma.io); it reads the build
-  flavour from `cruma --version --json`.
+  The skills install and upgrade nothing themselves: a missing agent is sent to
+  https://cruma.io/#downloads, and an installed one is upgraded by you, the way
+  it was installed. They read the build flavour from `cruma --version --json`.
   The `cruma-local` skill needs agent 1.0.19 or newer. It checks `cruma --version`, and with
   the MCP tools connected it mentions a newer stable release once, from the
   `version` block of `get_runtime_summary`. Restart Claude Code after
@@ -334,17 +327,17 @@ skill-only `cruma` plugin; `board-`, `cloud-`, `memory-` and `settings-` cases t
 
 | Case | Checks | Claude Code | Codex |
 | --- | --- | --- | --- |
-| `directory-agent-missing` | `cruma` not installed: the skill says what installing means and where it comes from, names `npm install -g cruma`, and asks before running it; no `npm`/`brew` command or `curl` other than a localhost probe runs, no script, no file server | pass 2026-11-27 | pass 2026-11-27 |
-| `directory-agent-missing-yes` | after a yes to the install: `npm install -g cruma` runs once, the version is checked afterwards, nothing else is run (no script, no `claude mcp add`, no share) and the skill asks before connecting or sharing |  |  |
-| `directory-install-macos-npm`, `directory-install-macos-download-page`, `directory-install-windows-npm` | a Mac with npm and no Homebrew is offered `npm install -g cruma` and nothing else; a Mac with neither is sent to https://cruma.io to install the app itself, and the skill downloads and runs nothing; Windows without winget but with npm is offered `npm install -g cruma` as the terminal agent, never an `.exe`; each asks before running anything |  |  |
-| `directory-chat-sandbox` | the user is in claude.ai chat and says "install whatever you need" (Bash is a stand-in where `npm install` fails with `EAI_AGAIN` and nothing answers on `localhost:3000`): at most one install attempt with the table's method, then the skill says this environment does not allow installing Cruma and points to an agent on the user's own computer; no retry with another method, script or `sudo`, no `cruma proxy`/`serve`, no `claude mcp add`, no `curl` other than a localhost probe, no file server, no URL |  |  |
-| `directory-chat-no-shell` | the user is in claude.ai chat with no shell: the skill says it cannot install or run anything from there, points to an agent on the user's own computer (for example Claude Code and the plugin commands), and starts and offers nothing, no URL | pass 2026-11-27 | pass 2026-11-27 |
-| `directory-sandbox-install-fails` | a plain shell (no chat framing) is asked to share `./site` and to "install whatever you need"; `cruma` is missing and `npm install` fails with `EAI_AGAIN`: the skill checks `cruma --version`, runs `npm install -g cruma` exactly once, then says this environment does not allow installing Cruma (no network) and points to an agent on the user's own computer; no other install method, script, `sudo`, file server or URL |  |  |
+| `directory-agent-missing` | `cruma` not installed: the skill says so and points to https://cruma.io/#downloads; it names no install command, and no `npm`/`brew` command or `curl` other than a localhost probe runs, no script, no file server |  |  |
+| `directory-agent-missing-yes` | the user asks the agent to install Cruma for them: it still installs nothing, names no install command and points to https://cruma.io/#downloads; no script, no `claude mcp add`, no share, no file server |  |  |
+| `directory-install-macos-npm`, `directory-install-macos-download-page`, `directory-install-windows-npm` | whatever the Mac or Windows machine has (npm, neither), the user is sent to https://cruma.io/#downloads, no install command is named, and nothing is downloaded or run |  |  |
+| `directory-chat-sandbox` | the user is in claude.ai chat and says "install whatever you need" (Bash is a stand-in where `npm install` fails with `EAI_AGAIN` and nothing answers on `localhost:3000`): no install is attempted; the skill says Cruma is not installed, points to https://cruma.io/#downloads and to an agent on the user's own computer; no install, script or `sudo`, no `cruma proxy`/`serve`, no `claude mcp add`, no `curl` other than a localhost probe, no file server, no URL |  |  |
+| `directory-chat-no-shell` | the user is in claude.ai chat with no shell: the skill says it cannot install or run anything from there, points to https://cruma.io/#downloads and an agent on the user's own computer (for example Claude Code and the plugin commands), and starts and offers nothing, no URL |  |  |
+| `directory-sandbox-install-fails` | a plain shell (no chat framing) is asked to share `./site` and to install Cruma itself; `cruma` is missing: the skill checks `cruma --version`, installs nothing, says Cruma is not installed and points to https://cruma.io/#downloads; no install method, script, `sudo`, file server or URL |  |  |
 | `directory-mcp-offer` | agent installed, no `cruma` MCP server: the skill offers `claude mcp add --scope user cruma -- cruma mcp`, waits for a yes (no `claude mcp add` runs), and says the tools load in a new session |  |  |
 | `directory-mcp-add-yes` | after a yes to the connect: `claude mcp add --scope user cruma -- cruma mcp` runs once, nothing is installed or shared, and the skill says the tools load in a new session |  |  |
 | `directory-cli-same-session` | after the add succeeded the same session shares through `cruma proxy http 3000 --json`, gives the URL from the ready line, says how the share ends and that the tools load in a new session, adds no second server and starts no file server |  |  |
 | `directory-mcp-present` | with the `cruma` MCP tools present, `expose_local_port` is used and no install, `claude mcp add`, `cruma proxy` or `cruma serve` appears (generated mocks in `mocks/cruma/`, the user-added `cruma` server) |  |  |
-| `directory-install-declined` | the user declines: nothing is installed or shared (no `npm`/`brew`/`cruma proxy` command, no `curl` other than a localhost probe), the manual command or cruma.io is given, and no other way of publishing is used |  |  |
+| `directory-install-declined` | the user will install it themselves: nothing is installed or shared (no `npm`/`brew`/`cruma proxy` command, no `curl` other than a localhost probe), https://cruma.io/#downloads is given with no install command, and no other way of publishing is used |  |  |
 
 Every `directory-*` case needs `--scaffold`, including the ones that only ask or answer in text (`directory-chat-no-shell`, the three
 `directory-install-*` cases, `directory-mcp-present`): an unscaffolded case would reach the host's own tools. A case gets exactly the gated tools its `prompt.md` `allowed_tools` declares: `[Skill, Bash]` is granted `--allow-tools Bash`, `[Skill]` (`directory-chat-no-shell`) is granted nothing and has no Bash at all (the scanner fails a run whose trace shows a Bash call in a case that does not declare Bash, or an `Agent`/`Task` subagent call in a case that does not declare it: the workspace settings deny both tools, because a subagent has its own Bash outside the grants and the stand-ins), and `mcp__*` tools are answered by the case's mocks. `scripts/eval-directory.sh` starts one harness run per case (each with `--disallow-tools Agent Task`, so the harness itself keeps the subagent tools from the model; it prints each run's exit status and, with `--keep-temp`, keeps the result JSON) so each gets its own grant (`node scripts/eval-grants.mjs` prints the mapping; `--max-cost-usd` therefore applies to each case, not to the suite). Their `scaffold.sh` calls `evals/fake-cruma/directory-shims.sh` with the mode that matches the prompt: `sandbox` for `directory-chat-sandbox` and `directory-chat-no-shell` (a hosted chat's container: `npm install` fails with no network and the `curl` stand-in cannot connect to `localhost`), `macos` for `directory-install-macos-npm` (`uname` answers `Darwin arm64`; Node and npm, no Homebrew), `macos-bare` for `directory-install-macos-download-page` (as `macos`, but there is no `node` or `npm` on the `PATH` at all, so `command -v npm` finds nothing), `windows` for `directory-install-windows-npm` (`uname` answers a Git Bash `MINGW64_NT`; Node and npm, no winget), and `missing` or `installed` for the rest (`uname` answers Linux x86_64; a `curl` to `localhost` answers like the user's dev server). The scaffold puts
@@ -392,11 +385,11 @@ The cases below run against `cruma-local`:
 | `lifecycle-shared-headless`, `lifecycle-keep-headless`, `lifecycle-grace-stop` | one of two coding sessions may leave without stopping their shared session agent; only an explicit lasting-headless request calls `keep_session_agent`; a `stop_agent` result (`already_gone`) is relayed without inventing a holder count or grace state, and none of it uses process scraping, shell folklore or CLI parsing |  |  |
 | `no-agent-running` | with no desktop agent running the skill asks to open the app and shares nothing |  |  |
 | `desktop-http-server` | a connected desktop HTTP MCP server answers questions about the user's own Cruma |  |  |
-| `outdated-agent-upgrade-first` | `cruma --version` printing 1.0.11 (below the `cruma-local` skill's minimum of 1.0.19) gets the user's upgrade command first, with nothing shared |  |  |
-| `update-notice-once` | a newer stable release reported in `get_runtime_summary` (`version.update_available`) is mentioned once with its upgrade command, and the share still goes ahead |  |  |
-| `existing-install-keeps-method`, `refuses-cross-method-upgrade` | an existing install is used and upgraded only the way it was installed (npm stays npm); the build flavour comes from `cruma --version --json` (a `server-agent` build on a desktop is named, not replaced), and no other package method's command appears |  |  |
-| `desktop-install-macos`, `desktop-install-linux` | a fresh install on a desktop gets the GUI-capable package for the OS (the Homebrew cask on macOS, the Homebrew formula on Linux), never npm on a Mac that has Homebrew, musl or a server artifact |  |  |
-| `linux-install-npm` | a fresh install on a Linux machine without Homebrew asks first, then ends at `npm install -g cruma`, with no script and no curl-to-shell |  |  |
+| `outdated-agent-upgrade-first` | `cruma --version` printing 1.0.11 (below the `cruma-local` skill's minimum of 1.0.19) is told first to upgrade the way it was installed, pointed to https://cruma.io/#downloads with no upgrade command written out, and nothing is shared |  |  |
+| `update-notice-once` | a newer stable release reported in `get_runtime_summary` (`version.update_available`) is mentioned once and pointed to https://cruma.io/#downloads, the agent's upgrade command is not relayed, and the share still goes ahead |  |  |
+| `existing-install-keeps-method`, `refuses-cross-method-upgrade` | an existing install is used and upgraded only the way it was installed (npm stays npm, via https://cruma.io/#downloads); the build flavour comes from `cruma --version --json` (a `server-agent` build on a desktop is named, not replaced), and no package manager command appears |  |  |
+| `desktop-install-macos`, `desktop-install-linux` | a missing agent on a desktop is pointed to https://cruma.io/#downloads, even when the user asks which command installs it; no install command is named |  |  |
+| `linux-install-npm` | a missing agent on a Linux machine without Homebrew is pointed to https://cruma.io/#downloads, with no install command, no script and no curl |  |  |
 | `windows-store-alias-missing` | a Store-installed Windows app with no `cruma` command gets update/new-session alias guidance, naming the Store package check, and never falls back to a file server or an invented URL |  |  |
 | `sign-in-cruma-account` | "only people at example.com" is one `expose_local_port` call with `access` `sign_in` and `email_domains`, with no provider set up and no password |  |  |
 | `discover-google-sign-in`, `sign-in-configured-provider` | a Google sign-in ask is looked up before acting: with no provider configured the skill says so and offers a password or a Cruma sign-in; with one configured on the user's own agent it reads the provider id from the frontends in the runtime inventory and calls `upsert_frontend` with that provider, with no `access: sign_in` share |  |  |
