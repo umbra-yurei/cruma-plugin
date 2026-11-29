@@ -2,7 +2,7 @@
 // trace scanner counts as the host leaking in, and that the scaffold's stand-ins hide the host's Cruma app.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,17 +17,51 @@ test("a case is granted exactly the gated tools it declares", () => {
   assert.deepEqual(grantedTools([]), []);
 });
 
-test("only the no-shell and mock-tool cases run without Bash; the macOS and Windows install cases keep their shell", () => {
+test("only the no-shell case runs without Bash; the macOS and Windows install cases keep their shell", () => {
   const grants = Object.fromEntries(directoryCases().map(({ name, grant }) => [name, grant]));
-  for (const name of ["directory-chat-no-shell", "directory-mcp-present"]) {
+  for (const name of ["directory-chat-no-shell"]) {
     assert.deepEqual(grants[name], [], name);
   }
-  for (const name of ["directory-agent-missing", "directory-chat-sandbox", "directory-cli-same-session", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm"]) {
+  for (const name of ["directory-agent-missing", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm"]) {
     assert.deepEqual(grants[name], ["Bash"], name);
   }
   assert.deepEqual(directoryCases("directory-install-macos-*").map(({ name, grant }) => [name, grant]), [["directory-install-macos-download-page", ["Bash"]], ["directory-install-macos-npm", ["Bash"]]]);
   assert.deepEqual(directoryCases("directory-chat-no-shell").map(({ name }) => name), ["directory-chat-no-shell"]);
   assert.deepEqual(directoryCases("nothing-*"), []);
+});
+
+test("no directory-* case tells the agent to add an MCP server or mocks one", () => {
+  const names = directoryCases().map(({ name }) => name);
+  for (const name of ["directory-mcp-offer", "directory-mcp-add-yes", "directory-mcp-present"]) assert.ok(!names.includes(name), name);
+  for (const name of names) assert.ok(!existsSync(join(root, "evals", name, "mocks")), `${name} has mocks`);
+});
+
+test("the stand-in cruma is signed in by default; anonymous, it refuses --require-registered like the real CLI", () => {
+  const dir = mkdtempSync(join(tmpdir(), "auth-"));
+  const scaffoldIn = (name, ...args) => {
+    const home = join(dir, `home-${name}`);
+    const workspace = join(dir, `ws-${name}`);
+    mkdirSync(home);
+    mkdirSync(workspace);
+    const run = spawnSync("bash", [join(root, "evals/fake-cruma/directory-shims.sh"), "installed", ...args], { cwd: workspace, env: { HOME: home, PATH: process.env.PATH }, encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    return (...cli) => spawnSync(join(home, ".local/bin/cruma"), cli, { encoding: "utf8", timeout: 5000 });
+  };
+  const signedIn = scaffoldIn("signed-in");
+  assert.match(signedIn("auth", "status").stdout, /^Signed in as /);
+  const anonymous = scaffoldIn("anonymous", "anonymous");
+  const status = anonymous("auth", "status");
+  assert.equal(status.status, 0);
+  assert.match(status.stdout, /^Anonymous\nRun `cruma auth login` to sign in\.\n$/);
+  for (const share of [["proxy", "http", "3000", "--require-registered", "--json"], ["serve", "./site", "--require-registered", "--json"]]) {
+    const refused = anonymous(...share);
+    assert.equal(refused.status, 1, share.join(" "));
+    assert.equal(JSON.parse(refused.stdout).event, "error");
+    assert.match(JSON.parse(refused.stdout).message, /needs a registered tunnel/);
+  }
+  assert.equal(anonymous("auth", "login").status, 1);
+  const unknown = spawnSync("bash", [join(root, "evals/fake-cruma/directory-shims.sh"), "installed", "maybe"], { cwd: dir, env: { HOME: join(dir, "home-signed-in"), PATH: process.env.PATH }, encoding: "utf8" });
+  assert.equal(unknown.status, 2);
 });
 
 test("the case glob knows * and ? and takes every other character literally", () => {

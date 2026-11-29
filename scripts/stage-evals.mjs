@@ -6,7 +6,7 @@ import { DIRECTORY_PLUGIN, LOCAL_MOCK_DIR, LOCAL_PLUGIN, LOCAL_SERVER, PLUGINS, 
 
 const plugin = process.argv[2];
 if (!PLUGINS.includes(plugin)) {
-  console.error("usage: node scripts/stage-evals.mjs <cruma|cruma-local|cruma-cloud>");
+  console.error("usage: node scripts/stage-evals.mjs <cruma-io|cruma-local|cruma-cloud>");
   process.exit(2);
 }
 

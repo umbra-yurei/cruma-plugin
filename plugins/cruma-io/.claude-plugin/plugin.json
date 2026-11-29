@@ -2,8 +2,8 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "cruma-io",
   "displayName": "Cruma.io",
-  "version": "0.20.2",
-  "description": "Publish a dev server or a folder on a public URL with the Cruma tunnel agent; points you to cruma.io to install the agent when it is missing. Needs a coding agent with a shell on your own computer (for example Claude Code or Codex); where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only: it installs nothing and asks before connecting Cruma to your agent.",
+  "version": "0.21.0",
+  "description": "Publish a dev server or a folder on a public URL from your signed-in Cruma account with the Cruma tunnel agent's command line; points you to cruma.io to install the agent when it is missing, and asks you to sign in with `cruma auth login` when it is not signed in. Needs a coding agent with a shell on your own computer (for example Claude Code or Codex); where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only: it installs nothing and connects no MCP server; the bundled MCP server is in the cruma-local plugin.",
   "author": {
     "name": "Cruma.io"
   },

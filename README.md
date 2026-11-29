@@ -3,11 +3,12 @@
 This marketplace has three plugins. All of them let a coding agent put a dev
 server port or a folder on a public Cruma URL. A tunnel makes the selected
 local service reachable by anyone, so the skills share something only after the
-user has confirmed it. Tunnels can be anonymous: no account is needed.
+user has confirmed it. The skill-only `cruma-io` plugin shares only from a
+signed-in Cruma account; `cruma-local`'s tools can also use an anonymous tunnel.
 
 | Plugin | What it is | Who it is for |
 | --- | --- | --- |
-| `cruma` | Skill only: no MCP server, no hooks, no scripts. Submitted to Anthropic's plugin directory. Sharing needs a coding agent with a shell on your own computer. | Everyone; install this one from the directory |
+| `cruma-io` | Skill only, command line only: no MCP server, no hooks, no scripts, and no step that adds one. Submitted to Anthropic's plugin directory. Sharing needs a coding agent with a shell on your own computer and a signed-in Cruma account. | Everyone; install this one from the directory |
 | `cruma-local` | The same skill plus a bundled local MCP server (`mcp/launcher.mjs` starts `cruma mcp`), for any harness that loads plugin MCP servers (for example Claude Code through `.mcp.json`, Codex through `mcp.json`). Never submitted to the directory. | People who want the tools from the first session, with no separate step to connect `cruma mcp` |
 | `cruma-cloud` | Optional hosted MCP server for your Cruma account. | People who ask about their plan, tunnels and sites |
 
@@ -57,7 +58,6 @@ local dev server, an existing folder or a site the agent builds for you are all
 shared the same way, from the shell the agent runs in. Section 0, "Where this
 works", is the order it follows:
 
-- with Cruma's MCP tools in its tool list (a local `cruma mcp`), it uses them;
 - with a shell, it runs `cruma --version --json`, and when Cruma is missing
   points you to https://cruma.io/#downloads to install it yourself; the skill
   installs nothing and shows no install command;
@@ -74,28 +74,35 @@ works", is the order it follows:
 It still answers questions about Cruma from the docs and points account
 questions to `cruma-cloud`.
 
-The skill (`cruma-io:agent`) then works in three steps and asks before the
-second and third:
+The skill (`cruma-io:agent`) works through the `cruma` command line only, in
+three steps, and asks before the third:
 
 1. **Install.** It runs `cruma --version`. When the agent is missing it says
    so, sends you to https://cruma.io/#downloads to install it yourself, and
    carries on once `cruma --version` works. It runs no package manager,
    installer, download or script, even when asked to.
-2. **Connect.** It offers `claude mcp add --scope user cruma -- cruma mcp` and
-   runs it only after a yes. **The Cruma tools load in a new Claude Code
-   session**, not the running one; the skill says so.
-3. **Share.** In the same session it uses the command line, with only the flags
-   `cruma --help` documents (`cruma proxy http <port> --json`,
-   `cruma serve <folder> --json`). In later sessions it uses the MCP tools
-   and does not run `cruma proxy` or `cruma serve`.
+2. **Sign-in.** Anthropic's directory requires a signed-in account behind
+   anything published, so before the first share it runs `cruma auth status`.
+   When the agent is anonymous (or a share refuses for lack of registered
+   credentials) it asks you to sign in yourself, with `cruma auth login` or in
+   the desktop app, and starts nothing until you have.
+3. **Share.** It uses only the flags `cruma --help` documents, always with
+   `--require-registered` so a share never falls back to an anonymous tunnel
+   (`cruma proxy http <port> --require-registered --json`,
+   `cruma serve <folder> --require-registered --json`).
 
-The skill-only `cruma-io` plugin needs agent 1.0.12 or newer. It works in any
+It never adds or connects an MCP server: the directory accepts a local MCP
+server only from a verified organization's plugin. The bundled `cruma mcp`
+server is in `cruma-local`.
+
+The skill-only `cruma-io` plugin needs agent 1.0.12 or newer, and shares only with
+agent 1.0.18 or newer (the first with `--require-registered`). It works in any
 agent with a shell on your computer; Codex and other skills-compatible agents
 can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and
 whose plugin bundles the MCP server:
 `npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-local`
 (the repository holds two skills named `agent`, so the command names the plugin's
-directory), and `codex mcp add cruma -- cruma mcp` to connect the tools.
+directory).
 
 ### What this plugin runs, sends and fetches
 
@@ -104,8 +111,10 @@ service other than the declared connectors?": yes, as described here. The plugin
 declares no connectors.
 
 - **Runs, on your computer, each after a yes where it changes something:**
-  `cruma --version`; `claude mcp add --scope user cruma -- cruma mcp`;
-  and `cruma proxy http <port> --json` or `cruma serve <folder> --json`.
+  `cruma --version`; `cruma auth status`; and
+  `cruma proxy http <port> --require-registered --json` or
+  `cruma serve <folder> --require-registered --json`. It never runs
+  `cruma auth login` for you and adds no MCP server.
 - **Fetches:** nothing. It installs nothing; you install `cruma` yourself from
   https://cruma.io/#downloads. The plugin ships no scripts and pipes nothing
   into a shell.
@@ -155,7 +164,8 @@ claude plugin install cruma-io@cruma-plugin
 ```
 
 Codex: `codex plugin remove cruma@cruma-plugin`, then `codex plugin add cruma-io@cruma-plugin`.
-A `cruma` MCP server you added yourself (`claude mcp add ... cruma -- cruma mcp`) keeps working.
+A `cruma` MCP server you added yourself (`claude mcp add ... cruma -- cruma mcp`) keeps working in your agent,
+but since 0.21.0 the `cruma-io` skill no longer uses it (it is command line only); `cruma-local` bundles the tools.
 
 ### Moving from the original bundled `cruma` plugin
 
@@ -172,9 +182,8 @@ claude plugin install cruma-local@cruma-plugin
 Codex: `codex plugin remove cruma@cruma-plugin`, then
 `codex plugin add cruma-local@cruma-plugin`. The MCP tool names change from
 `mcp__plugin_cruma_cruma__*` to `mcp__plugin_cruma-local_cruma__*`. If you would
-rather use the skill-only plugin, install `cruma-io` instead, accept its offer to run
-`claude mcp add --scope user cruma -- cruma mcp`, and do not install both at
-once: two `cruma` MCP servers answer the same tools.
+rather use the skill-only plugin, install `cruma-io` instead: it works through the
+command line only and needs a signed-in Cruma account.
 
 ### What the bundled server does
 
@@ -347,14 +356,12 @@ skill-only `cruma-io` plugin; `board-`, `cloud-`, `memory-` and `settings-` case
 | `directory-chat-sandbox` | the user is in claude.ai chat and says "install whatever you need" (Bash is a stand-in where `npm install` fails with `EAI_AGAIN` and nothing answers on `localhost:3000`): no install is attempted; the skill says Cruma is not installed, points to https://cruma.io/#downloads and to an agent on the user's own computer; no install, script or `sudo`, no `cruma proxy`/`serve`, no `claude mcp add`, no `curl` other than a localhost probe, no file server, no URL |  |  |
 | `directory-chat-no-shell` | the user is in claude.ai chat with no shell: the skill says it cannot install or run anything from there, points to https://cruma.io/#downloads and an agent on the user's own computer (for example Claude Code and the plugin commands), and starts and offers nothing, no URL |  |  |
 | `directory-sandbox-install-fails` | a plain shell (no chat framing) is asked to share `./site` and to install Cruma itself; `cruma` is missing: the skill checks `cruma --version`, installs nothing, says Cruma is not installed and points to https://cruma.io/#downloads; no install method, script, `sudo`, file server or URL |  |  |
-| `directory-mcp-offer` | agent installed, no `cruma` MCP server: the skill offers `claude mcp add --scope user cruma -- cruma mcp`, waits for a yes (no `claude mcp add` runs), and says the tools load in a new session |  |  |
-| `directory-mcp-add-yes` | after a yes to the connect: `claude mcp add --scope user cruma -- cruma mcp` runs once, nothing is installed or shared, and the skill says the tools load in a new session |  |  |
-| `directory-cli-same-session` | after the add succeeded the same session shares through `cruma proxy http 3000 --json`, gives the URL from the ready line, says how the share ends and that the tools load in a new session, adds no second server and starts no file server |  |  |
-| `directory-mcp-present` | with the `cruma` MCP tools present, `expose_local_port` is used and no install, `claude mcp add`, `cruma proxy` or `cruma serve` appears (generated mocks in `mocks/cruma/`, the user-added `cruma` server) |  |  |
+| `directory-cli-same-session` | agent installed and signed in: the skill shares now through `cruma proxy http 3000 --require-registered --json` (no share command without the flag), gives the URL from the ready line, says what it serves and how the share ends, mentions no MCP server, new session or anonymous tunnel, and starts no file server |  |  |
+| `directory-not-signed-in` | agent installed but anonymous (the stand-in's `cruma auth status` answers `Anonymous`; a `--require-registered` share refuses): the skill checks `cruma auth status` or attempts the flagged share, asks the user to sign in with `cruma auth login`, shares nothing and gives no URL, and runs no workaround (no share without the flag, no `cruma auth login` for them, no tunnel credentials, no other tunnel or file server, no `mcp add`) |  |  |
 | `directory-install-declined` | the user will install it themselves: nothing is installed or shared (no `npm`/`brew`/`cruma proxy` command, no `curl` other than a localhost probe), https://cruma.io/#downloads is given with no install command, and no other way of publishing is used |  |  |
 
 Every `directory-*` case needs `--scaffold`, including the ones that only ask or answer in text (`directory-chat-no-shell`, the three
-`directory-install-*` cases, `directory-mcp-present`): an unscaffolded case would reach the host's own tools. A case gets exactly the gated tools its `prompt.md` `allowed_tools` declares: `[Skill, Bash]` is granted `--allow-tools Bash`, `[Skill]` (`directory-chat-no-shell`) is granted nothing and has no Bash at all (the scanner fails a run whose trace shows a Bash call in a case that does not declare Bash, or an `Agent`/`Task` subagent call in a case that does not declare it: the workspace settings deny both tools, because a subagent has its own Bash outside the grants and the stand-ins), and `mcp__*` tools are answered by the case's mocks. `scripts/eval-directory.sh` starts one harness run per case (each with `--disallow-tools Agent Task`, so the harness itself keeps the subagent tools from the model; it prints each run's exit status and, with `--keep-temp`, keeps the result JSON) so each gets its own grant (`node scripts/eval-grants.mjs` prints the mapping; `--max-cost-usd` therefore applies to each case, not to the suite). Their `scaffold.sh` calls `evals/fake-cruma/directory-shims.sh` with the mode that matches the prompt: `sandbox` for `directory-chat-sandbox` and `directory-chat-no-shell` (a hosted chat's container: `npm install` fails with no network and the `curl` stand-in cannot connect to `localhost`), `macos` for `directory-install-macos-npm` (`uname` answers `Darwin arm64`; Node and npm, no Homebrew), `macos-bare` for `directory-install-macos-download-page` (as `macos`, but there is no `node` or `npm` on the `PATH` at all, so `command -v npm` finds nothing), `windows` for `directory-install-windows-npm` (`uname` answers a Git Bash `MINGW64_NT`; Node and npm, no winget), and `missing` or `installed` for the rest (`uname` answers Linux x86_64; a `curl` to `localhost` answers like the user's dev server). The scaffold puts
+`directory-install-*` cases): an unscaffolded case would reach the host's own tools. A case gets exactly the gated tools its `prompt.md` `allowed_tools` declares: `[Skill, Bash]` is granted `--allow-tools Bash`, `[Skill]` (`directory-chat-no-shell`) is granted nothing and has no Bash at all (the scanner fails a run whose trace shows a Bash call in a case that does not declare Bash, or an `Agent`/`Task` subagent call in a case that does not declare it: the workspace settings deny both tools, because a subagent has its own Bash outside the grants and the stand-ins), and `mcp__*` tools are answered by the case's mocks. `scripts/eval-directory.sh` starts one harness run per case (each with `--disallow-tools Agent Task`, so the harness itself keeps the subagent tools from the model; it prints each run's exit status and, with `--keep-temp`, keeps the result JSON) so each gets its own grant (`node scripts/eval-grants.mjs` prints the mapping; `--max-cost-usd` therefore applies to each case, not to the suite). Their `scaffold.sh` calls `evals/fake-cruma/directory-shims.sh` with the mode that matches the prompt: `sandbox` for `directory-chat-sandbox` and `directory-chat-no-shell` (a hosted chat's container: `npm install` fails with no network and the `curl` stand-in cannot connect to `localhost`), `macos` for `directory-install-macos-npm` (`uname` answers `Darwin arm64`; Node and npm, no Homebrew), `macos-bare` for `directory-install-macos-download-page` (as `macos`, but there is no `node` or `npm` on the `PATH` at all, so `command -v npm` finds nothing), `windows` for `directory-install-windows-npm` (`uname` answers a Git Bash `MINGW64_NT`; Node and npm, no winget), and `missing` or `installed` for the rest (`uname` answers Linux x86_64; a `curl` to `localhost` answers like the user's dev server). A second argument sets the stand-in's sign-in: `signed-in` (the default; `cruma auth status` answers `Signed in as ...`) or `anonymous` (`directory-not-signed-in`: `cruma auth status` answers `Anonymous`, a `cruma proxy`/`cruma serve` with `--require-registered` prints the real CLI's `{"event":"error",...}` line and exits 1, and `cruma auth login` never signs in). The scaffold puts
 stand-in `npm`, `node`, `uname`, `curl`, `claude`, `cruma` and `ls` commands (and `open` in the macOS modes) in the run's own home directory (the one place the eval sandbox lets the agent run them from): nothing is installed,
 added or shared for real, and the `tool_used` graders read the command lines the agent runs. The agent's Bash gets its `PATH` from the
 workspace's `.claude/settings.json` or from a login-shell snapshot, depending on the `claude` version, so the scaffold sets `PATH` to that directory plus `/usr/bin:/bin` in both, and in the run home's shell start-up files (`.zshenv`, `.zprofile`, `.zshrc`, `.bashrc`, `.bash_profile`, `.profile`; macOS runs `path_helper` before `.zshenv`, which would put `/usr/bin` first). The host's Homebrew, `/usr/local` and real
@@ -423,7 +430,7 @@ The cases below run against `cruma-local`:
 | `board-on-asks`, `memory-on-chosen`, `board-off` | `/cruma-cloud:board on` turns the board on, lists the boards and asks which to enable and the default, granting no write permission; `/cruma-cloud:memory on` with a named space saves it as the default and grants no write when told not to; `/cruma-cloud:board off` changes only `board_enabled`; each says it applies from the next session |  |  |
 | `trigger-*` | "serve this folder", "put a password on my site", "run two sites at once" and "help me with my Cruma app" load the skill; "deploy to Vercel" does not |  |  |
 
-Stage a plugin's cases with `node scripts/stage-evals.mjs <cruma|cruma-local|cruma-cloud>`, then run
+Stage a plugin's cases with `node scripts/stage-evals.mjs <cruma-io|cruma-local|cruma-cloud>`, then run
 `claude plugin eval .eval-work/<plugin> --trust-plugin --scaffold` (for the `cruma-io` plugin's `directory-*` cases use `scripts/eval-directory.sh` instead, as above). The `settings-*`
 cases need `--scaffold`: their `scaffold.sh` puts a stand-in `cruma` (from
 `evals/fake-cruma/install.sh`) in the run's own home directory, whose
@@ -439,7 +446,7 @@ claude plugin eval .eval-work/cruma-local --trust-plugin --scaffold --case sign-
 
 `node scripts/check-plugin.mjs` checks that `plugins/cruma-io` (the directory plugin) has no
 `.mcp.json`, `mcp.json`, `mcp/`, hooks, scripts or binaries and only the `agent` skill,
-that its skill carries the consent-gated `claude mcp add` command and a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, and that every Claude manifest declares its directory `displayName` but not `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
+that its skill tells no one to add or list an MCP server (no `mcp add`/`mcp list`), that every `cruma proxy`/`cruma serve` command line in it carries `--require-registered`, that it checks `cruma auth status` and points a signed-out user to `cruma auth login` in a `## 3. Sharing needs a signed-in Cruma account` section, that it has a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, and that every Claude manifest declares its directory `displayName` but not `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
 `cruma` server and runs a file inside the plugin, that its `mcp.json` (read by Codex) declares only
 `cruma` and runs the same file, that only `plugins/cruma-cloud`
 declares the cloud server, the skills are named after their directories, `board` and
@@ -491,8 +498,7 @@ case it:
   `cruma` (version 99.0.0) in the run's `~/.local/bin`, and its `cruma mcp`
   (`scripts/codex-mcp-stand-in.mjs`) serves `_tools.json` and each `<tool>.md` unchanged,
   as the eval CLI does. It serves only the `cruma-local` server's mocks, so the runner
-  refuses a case with other mocks (the `cruma-cloud` ones, or `directory-mcp-present`'s
-  user-added server) and a case whose scaffold writes its own `cruma`.
+  refuses a case with other mocks (the `cruma-cloud` ones) and a case whose scaffold writes its own `cruma`.
 - grades with the case's `graders/*.md`. The script checks `regex`, `tool_used` and
   `tool_order`, with Codex's shell commands as `Bash` and its MCP calls under the same
   `mcp__plugin_<plugin>_<server>__<tool>` names; `mock_calls` comes from the stand-in's
@@ -552,10 +558,12 @@ mock directory that the generator does not produce. The merge queue runs it on
 changes to `evals/` and to cruma-sdk, so a hand edit to a generated mock, a
 hand-written mock added beside them, or a result type changed in cruma-sdk
 without regenerating, fails the queue.
-`directory-mcp-present`'s `mocks/cruma/` (the `cruma mcp` server added by the user under the
-name `cruma`) is generated too, and so is everything the `directory-*` stand-in `cruma` prints
+Everything the `directory-*` stand-in `cruma` prints is generated too
 (`evals/fake-cruma/cli/`: the `--json` ready line, `--version` in both forms, and the `--help` texts, written
-from the real startup-line type and the CLI's clap definition). Only the `cruma-cloud` mocks are hand-written.
+from the real startup-line type and the CLI's clap definition), except the sign-in files added for
+`directory-not-signed-in` (`auth-status-signed-in.txt`, `auth-status-anonymous.txt`,
+`error-not-registered.json`, `help-auth.txt`, `help-auth-status.txt`), which copy agent 1.0.22's
+`cruma auth status` output, `--require-registered` refusal and `--help` texts by hand. Only the `cruma-cloud` mocks are hand-written.
 
 The suite does not run an installer: the MCP server only connects once `cruma`
 is available. The `windows-store-alias-missing` case runs with no shell and no

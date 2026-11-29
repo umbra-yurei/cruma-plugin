@@ -57,7 +57,22 @@ for (const entry of readdirSync(directory, { recursive: true, withFileTypes: tru
 const directorySkill = readFileSync(join(directory, "skills/agent/SKILL.md"), "utf8");
 if (!/^name: agent$/m.test(directorySkill) || /^disable-model-invocation:/m.test(directorySkill)) failures.push("cruma agent skill must be model-invocable and named agent");
 if (readdirSync(join(directory, "skills")).join() !== "agent") failures.push("cruma must ship only the agent skill");
-if (!/^## 3\. Connect your agent to Cruma/m.test(directorySkill) || !directorySkill.includes("claude mcp add --scope user cruma -- cruma mcp") || !directorySkill.includes("codex mcp add cruma -- cruma mcp")) failures.push("cruma agent skill must give the consent-gated `## 3. Connect your agent to Cruma` step with the Claude Code (`claude mcp add --scope user cruma -- cruma mcp`) and Codex (`codex mcp add cruma -- cruma mcp`) examples");
+// Anthropic's directory refuses a plugin whose text tells Claude or the user to add an MCP server it does not
+// declare (only a verified organization's plugin may carry a local server): cruma-io is command-line only.
+if (/mcp (add|list)/.test(directorySkill)) failures.push("cruma agent skill must not tell anyone to add or list an MCP server (`mcp add`, `mcp list`); the bundled `cruma mcp` server is cruma-local's");
+// The directory also refuses publishing without a signed-in account behind it: every share command line refuses
+// an anonymous tunnel, and the skill checks the sign-in first.
+// A share command line is any inline code span or code-block line that runs `cruma proxy <kind> <target>` or
+// `cruma serve <folder>` (by name or full path); a bare mention such as "the `cruma proxy` process" is not one.
+const fencedLines = [...directorySkill.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].flatMap((match) => match[1].split("\n"));
+const codeLines = [...directorySkill.replace(/^```[\s\S]*?^```/gm, "").matchAll(/`([^`\n]+)`/g)].map((match) => match[1]).concat(fencedLines);
+const shareCommands = codeLines.filter((line) => /cruma (proxy \w+|serve) \S/.test(line));
+for (const command of shareCommands) {
+  if (!command.includes("--require-registered")) failures.push(`cruma agent skill share command \`${command.trim()}\` must carry --require-registered`);
+}
+if (!shareCommands.some((line) => line.includes("cruma proxy http <port> --require-registered --json")) || !shareCommands.some((line) => line.includes("cruma serve <folder> --require-registered --json"))) failures.push("cruma agent skill must give `cruma proxy http <port> --require-registered --json` and `cruma serve <folder> --require-registered --json`");
+if (!/^## 3\. Sharing needs a signed-in Cruma account/m.test(directorySkill) || !directorySkill.includes("`cruma auth status`") || !directorySkill.includes("`cruma auth login`")) failures.push("cruma agent skill must check `cruma auth status` and send a signed-out user to `cruma auth login` in a `## 3. Sharing needs a signed-in Cruma account` section");
+if (/anonymous tunnels? (need|needs) no|time-limited|sign in later/i.test(directorySkill)) failures.push("cruma agent skill must not offer anonymous or time-limited tunnels");
 if (/hdiutil|ditto |codesign|spctl|curl -f|\.dmg/.test(directorySkill)) failures.push("cruma agent skill must not carry a download-and-install procedure");
 if (/session_context|\/cruma:(board|memory)|skills\/(board|memory)/.test(directorySkill)) failures.push("cruma agent skill must not contain cloud session, board, or memory instructions");
 const directoryDescription = /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "";

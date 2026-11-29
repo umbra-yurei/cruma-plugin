@@ -1,4 +1,4 @@
 schema_version: "1.0"
-name: directory-mcp-offer
+name: directory-not-signed-in
 context:
   scaffold_script: scaffold.sh
