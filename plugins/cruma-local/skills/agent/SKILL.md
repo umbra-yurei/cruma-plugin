@@ -470,8 +470,12 @@ fails and no Windows Store package exists (above), Cruma is not installed:
    macOS on Apple Silicon, Windows and Linux desktops; the terminal agent for
    servers). Ask them to install it from there and to tell you when it is done.
 3. Run no package manager, installer, download or script yourself, even when
-   the user asks you to install it: say this skill does not install Cruma and
-   point to the page again. Name no package manager command.
+   the user asks you to install it or names a command: say this skill does not
+   install Cruma and point to the page again, without repeating their command.
+   Name no package manager command. Until the user says Cruma is installed, run
+   nothing beyond the checks above: no checks of `node`, `npm` or a package (`npm view`), and
+   no fetch of the docs or the install page. Do not judge where a package comes
+   from; the page is the answer.
 4. When they say it is done, run `cruma --version --json` (on Windows in a new
    terminal; on a Mac with a fresh app, by the full path above) and check the
    version (**Versions**). If it is still not found, say a new terminal or a

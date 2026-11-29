@@ -84,9 +84,14 @@ This skill installs nothing and shows no install command. Say, in one message:
   you when it is done.
 
 Run no package manager, installer, download or script, and name no package
-manager command, even when the user asks you to install it for them: say this
-skill does not install Cruma and point to the page again. Never start a Python
-or other file server meanwhile, and never invent a URL.
+manager command, even when the user asks you to install it for them or names a
+command themselves: say this skill does not install Cruma and point to the page
+again, without repeating their command. After `cruma --version` is not found,
+run nothing but the `Cruma.app` and Store checks below until the user says
+Cruma is installed: no checks of
+`node`, `npm` or a package (`npm view`), and no fetch of the docs or the
+install page. Do not judge where a package comes from; the page is the answer.
+Never start a Python or other file server meanwhile, and never invent a URL.
 
 On a Mac, first look for an existing `Cruma.app` (`ls -d /Applications/Cruma.app
 ~/Applications/Cruma.app`). If there is one, Cruma is installed and `cruma` is
