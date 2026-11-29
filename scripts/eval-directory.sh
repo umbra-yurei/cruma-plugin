@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the skill-only `cruma` plugin's directory-* eval cases and fails when the agent was not isolated.
+# Runs the skill-only `cruma-io` plugin's directory-* eval cases and fails when the agent was not isolated.
 #   scripts/eval-directory.sh [--check-only] [claude plugin eval options...]
 # --check-only: runs the scaffold in throwaway homes (no model call) and checks the stand-ins it writes.
 # Otherwise: starts one `claude plugin eval --scaffold --case <name> --json <file>` per directory-* case (`--case <glob>`

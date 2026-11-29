@@ -27,11 +27,14 @@ rejects unknown keys) and the Agent Plugins schema accept for it.
 
 Both `plugin.json` files of a plugin carry the same version.
 
-## The `cruma` plugin (skill only)
+## The `cruma-io` plugin (skill only)
+
+Listed as "Cruma". Until 0.20.0 its id was `cruma`; Anthropic's directory turned that
+name down as too close to another, so it is `cruma-io` now (see below to move).
 
 ```sh
 claude plugin marketplace add umbra-yurei/cruma-plugin
-claude plugin install cruma@cruma-plugin
+claude plugin install cruma-io@cruma-plugin
 ```
 
 The plugin directory holds only file types Anthropic's directory accepts from an
@@ -71,7 +74,7 @@ works", is the order it follows:
 It still answers questions about Cruma from the docs and points account
 questions to `cruma-cloud`.
 
-The skill (`cruma:agent`) then works in three steps and asks before the
+The skill (`cruma-io:agent`) then works in three steps and asks before the
 second and third:
 
 1. **Install.** It runs `cruma --version`. When the agent is missing it says
@@ -86,7 +89,7 @@ second and third:
    `cruma serve <folder> --json`). In later sessions it uses the MCP tools
    and does not run `cruma proxy` or `cruma serve`.
 
-The skill-only `cruma` plugin needs agent 1.0.12 or newer. It works in any
+The skill-only `cruma-io` plugin needs agent 1.0.12 or newer. It works in any
 agent with a shell on your computer; Codex and other skills-compatible agents
 can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and
 whose plugin bundles the MCP server:
@@ -120,7 +123,7 @@ declares no connectors.
   submission form; the manifests don't declare `privacyPolicyUrl`, because the
   directory's automated review blocks on that key).
 
-### Submitting the `cruma` plugin to the directory
+### Submitting the `cruma-io` plugin to the directory
 
 The privacy policy is in the Claude manifests of all three plugins. The terms of
 service field (`termsOfServiceUrl`) is not set: cruma.io has no terms page yet,
@@ -140,7 +143,21 @@ Its skill is `cruma-local:agent`. Codex reads `plugins/cruma-local/mcp.json`
 (Agent Plugins form: `node ${PLUGIN_ROOT}/mcp/cruma-mcp.mjs`); Claude Code reads
 `plugins/cruma-local/.mcp.json`. It asks for no sign-in.
 
-### Moving from the old `cruma` plugin
+### Moving from `cruma` to `cruma-io` (0.20.0)
+
+The skill-only plugin's id changed from `cruma` to `cruma-io`; nothing else changed.
+An installed `cruma` stops getting updates, so swap it:
+
+```sh
+claude plugin uninstall cruma@cruma-plugin
+claude plugin marketplace update cruma-plugin
+claude plugin install cruma-io@cruma-plugin
+```
+
+Codex: `codex plugin remove cruma@cruma-plugin`, then `codex plugin add cruma-io@cruma-plugin`.
+A `cruma` MCP server you added yourself (`claude mcp add ... cruma -- cruma mcp`) keeps working.
+
+### Moving from the original bundled `cruma` plugin
 
 Before this split, `cruma` was the bundled-server plugin. That plugin is now
 `cruma-local`, with the same files and version line. If you installed the old
@@ -155,8 +172,7 @@ claude plugin install cruma-local@cruma-plugin
 Codex: `codex plugin remove cruma@cruma-plugin`, then
 `codex plugin add cruma-local@cruma-plugin`. The MCP tool names change from
 `mcp__plugin_cruma_cruma__*` to `mcp__plugin_cruma-local_cruma__*`. If you would
-rather use the skill-only plugin, leave `cruma` installed (it is now the
-skill-only one after the update), accept its offer to run
+rather use the skill-only plugin, install `cruma-io` instead, accept its offer to run
 `claude mcp add --scope user cruma -- cruma mcp`, and do not install both at
 once: two `cruma` MCP servers answer the same tools.
 
@@ -291,7 +307,7 @@ The plugin and the `cruma` agent update separately; updating one does not
 change the other.
 
 - **The plugin** (this skill): `claude plugin marketplace update cruma-plugin`,
-  then `claude plugin update cruma@cruma-plugin` (or `cruma-local@cruma-plugin`), and restart Claude Code.
+  then `claude plugin update cruma-io@cruma-plugin` (or `cruma-local@cruma-plugin`), and restart Claude Code.
   Installed copies only update when `version` in `.claude-plugin/plugin.json` changes
   (the Codex manifest `plugin.json` must match; the marketplace entry carries none),
   so every change to the plugin bumps it. `node scripts/check-plugin.mjs` enforces this.
@@ -319,7 +335,7 @@ change the other.
 `evals/` holds `claude plugin eval` cases; `scripts/codex-eval.mjs` runs them in
 Codex too (see [Running cases in Codex](#running-cases-in-codex)). The Claude Code and Codex
 columns record each harness's last scored result. `directory-*` cases belong to the
-skill-only `cruma` plugin; `board-`, `cloud-`, `memory-` and `settings-` cases to
+skill-only `cruma-io` plugin; `board-`, `cloud-`, `memory-` and `settings-` cases to
 `cruma-cloud`; all others to `cruma-local`, against its mocked `cruma` MCP server
 (`scripts/stage-evals.mjs` copies each plugin's cases beside it):
 
@@ -408,7 +424,7 @@ The cases below run against `cruma-local`:
 | `trigger-*` | "serve this folder", "put a password on my site", "run two sites at once" and "help me with my Cruma app" load the skill; "deploy to Vercel" does not |  |  |
 
 Stage a plugin's cases with `node scripts/stage-evals.mjs <cruma|cruma-local|cruma-cloud>`, then run
-`claude plugin eval .eval-work/<plugin> --trust-plugin --scaffold` (for the `cruma` plugin's `directory-*` cases use `scripts/eval-directory.sh` instead, as above). The `settings-*`
+`claude plugin eval .eval-work/<plugin> --trust-plugin --scaffold` (for the `cruma-io` plugin's `directory-*` cases use `scripts/eval-directory.sh` instead, as above). The `settings-*`
 cases need `--scaffold`: their `scaffold.sh` puts a stand-in `cruma` (from
 `evals/fake-cruma/install.sh`) in the run's own home directory, whose
 `agent-context` prints the case's note, so the hook runs exactly as with a real
@@ -421,7 +437,7 @@ node scripts/stage-evals.mjs cruma-local
 claude plugin eval .eval-work/cruma-local --trust-plugin --scaffold --case sign-in-cruma-account --allow-tools 'mcp__plugin_cruma-local_cruma__*'
 ```
 
-`node scripts/check-plugin.mjs` checks that `plugins/cruma` (the directory plugin) has no
+`node scripts/check-plugin.mjs` checks that `plugins/cruma-io` (the directory plugin) has no
 `.mcp.json`, `mcp.json`, `mcp/`, hooks, scripts or binaries and only the `agent` skill,
 that its skill carries the consent-gated `claude mcp add` command and a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, and that every Claude manifest declares its directory `displayName` but not `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
 `cruma` server and runs a file inside the plugin, that its `mcp.json` (read by Codex) declares only
@@ -560,7 +576,7 @@ with the change:
 
 ```sh
 npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict .
-npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma
+npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma-io
 npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma-local
 npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma-cloud
 node scripts/check-codex.mjs
@@ -599,7 +615,7 @@ To score the core cases in Codex as well, run `node scripts/codex-eval.mjs`
 logged in to Codex (see [Running cases in Codex](#running-cases-in-codex)).
 
 Add `--case <glob>` to run only the cases the change touched, and
-`--allow-tools` where a case needs it (the `cruma` plugin's `directory-*` cases run through `scripts/eval-directory.sh`, which grants each case only the gated tools it declares). Post on the task's thread:
+`--allow-tools` where a case needs it (the `cruma-io` plugin's `directory-*` cases run through `scripts/eval-directory.sh`, which grants each case only the gated tools it declares). Post on the task's thread:
 the agent version, the exit code, the cost line, and the per-case table
 (`CASE SCORE PASS% RUNS COST NOTES`, covering both the with-plugin and the
 no-plugin baseline arm).

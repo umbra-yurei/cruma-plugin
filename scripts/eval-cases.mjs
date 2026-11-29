@@ -7,7 +7,7 @@ export const root = dirname(dirname(fileURLToPath(import.meta.url)));
 export const EVAL_WORK = join(root, ".eval-work");
 export const MARKETPLACE_FILE = join(root, ".claude-plugin/marketplace.json");
 
-export const DIRECTORY_PLUGIN = "cruma";
+export const DIRECTORY_PLUGIN = "cruma-io";
 export const LOCAL_PLUGIN = "cruma-local";
 export const CLOUD_PLUGIN = "cruma-cloud";
 export const PLUGINS = [DIRECTORY_PLUGIN, LOCAL_PLUGIN, CLOUD_PLUGIN];
