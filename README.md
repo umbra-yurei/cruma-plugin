@@ -29,8 +29,8 @@ Both `plugin.json` files of a plugin carry the same version.
 
 ## The `cruma-io` plugin (skill only)
 
-Listed as "Cruma". Until 0.20.0 its id was `cruma`; Anthropic's directory turned that
-name down as too close to another, so it is `cruma-io` now (see below to move).
+Listed as "Cruma.io". Until 0.20.0 its id was `cruma` (listed as "Cruma"); Anthropic's directory
+turned that name down as too close to another, so it is `cruma-io` now (see below to move).
 
 ```sh
 claude plugin marketplace add umbra-yurei/cruma-plugin
