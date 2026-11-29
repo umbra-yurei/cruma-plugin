@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cruma-local",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "description": "Publish a dev server or a folder, several sites at once, with explicit approval.",
   "author": {
-    "name": "Cruma"
+    "name": "Cruma.io"
   },
   "homepage": "https://cruma.io",
   "repository": "https://github.com/umbra-yurei/cruma-plugin",
@@ -19,7 +19,7 @@
         "displayName": "Cruma Local",
         "shortDescription": "Share local dev servers",
         "longDescription": "Share a dev server or a folder, several sites at once, after you approve making it public.",
-        "developerName": "Cruma",
+        "developerName": "Cruma.io",
         "category": "Developer Tools",
         "capabilities": [
           "Shell access",
