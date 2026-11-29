@@ -16,7 +16,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Cruma (local MCP)",
+        "displayName": "Cruma Local",
         "shortDescription": "Share local dev servers",
         "longDescription": "Share a dev server or a folder, several sites at once, after you approve making it public.",
         "developerName": "Cruma",
