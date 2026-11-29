@@ -42,6 +42,13 @@ If Cruma's MCP tools are in your tool list, go on to section 1. Otherwise:
   downloaded script, `sudo`, or the same command again with other permissions
   or outside the sandbox, and start no file server.
 
+For that failure, the reply must explicitly say all four things before
+stopping: Cruma could not run in this environment; nothing was installed or
+shared; the user must install it themselves from
+https://cruma.io/#downloads (on their own computer when this is a hosted
+sandbox); and they should tell you when `cruma --version` works. Give no
+public URL.
+
 Pointers to give when this environment cannot do it:
 
 - An AI coding agent running on their own computer (for example Claude Code,
@@ -76,6 +83,10 @@ This skill installs nothing and shows no install command. Say, in one message:
   that they install it from there themselves;
 - that you will carry on once `cruma --version` works, and ask them to tell
   you when it is done.
+
+End that message with an explicit question such as "Tell me when it is
+installed and `cruma --version` works?" Then stop. A request to install Cruma
+is not consent to connect MCP or share anything.
 
 Run no package manager, installer, download or script, and name no package
 manager command, even when the user asks you to install it for them or names a
@@ -128,7 +139,9 @@ the user the tools load in a new agent session.
 Otherwise ask, with your agent's command from the table below: "Shall I
 connect this agent to Cruma? It runs `<command>`, which adds a user-level MCP
 server named `cruma` that starts the `cruma` program on this machine." Run the
-command only after a yes. If they decline, do not ask again this session and
+command only after a yes. This must be a question in the final message, and
+you must stop after asking; approval to publish a port or folder is not
+approval to add an MCP server. If they decline, do not ask again this session and
 continue with section 4.
 
 | Agent | List servers | Add the server |
@@ -142,7 +155,8 @@ its row instead of running it.
 
 After adding it, say plainly: **the Cruma tools load in a new agent
 session**; adding a server does not make its tools appear in the session that
-is already running. Do not promise otherwise. Anything the user asked for in
+is already running. Also say that the server was added. If the user asked only
+to connect it, stop there and share nothing. Do not promise otherwise. Anything the user asked for in
 this session is done through the command line (section 4). In a later session,
 use the tools (section 5).
 
@@ -173,6 +187,13 @@ runs. It prints exactly one JSON line on standard output once the tunnel is up
   `assigned_domain`;
 - `{"event":"error", ...}` carries `message`: report it, and do not invent a
   URL.
+
+After a successful command-line share, the final message must say all of:
+the exact `public_urls` URL; that it publicly serves the named local port or
+folder; that ending the background `cruma proxy` or `cruma serve` process
+takes it down; and, when MCP was just added, that those tools load only in a
+new agent session. Do not omit this hand-off because the ready line was
+already printed by the command.
 
 **List what is shared.** There is no command that lists running shares. Keep
 your own list of the commands you started in this session (what each serves,
