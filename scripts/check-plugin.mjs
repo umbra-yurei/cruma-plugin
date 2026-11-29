@@ -106,7 +106,9 @@ for (const [plugin, name] of [[directory, "cruma"], [local, "cruma-local"], [clo
   if (new Set(versions).size !== 1 || !versions[0]) failures.push(`${name} manifest versions differ or are missing`);
   // The directory's automated review blocks on its UNKNOWN_KEY finding for privacyPolicyUrl, so the
   // Claude manifests leave it out; the privacy policy URL is given in the directory submission form.
-  if ("privacyPolicyUrl" in json(plugin, ".claude-plugin/plugin.json")) failures.push(`${name} Claude manifest must not declare privacyPolicyUrl (give it in the directory submission form)`);
+  const claudeManifest = json(plugin, ".claude-plugin/plugin.json");
+  if ("privacyPolicyUrl" in claudeManifest) failures.push(`${name} Claude manifest must not declare privacyPolicyUrl (give it in the directory submission form)`);
+  if (!claudeManifest.displayName) failures.push(`${name} Claude manifest must declare displayName for its directory listing`);
   const icon = join(plugin, ".claude-plugin/icon.png");
   if (!existsSync(icon) || !validIcon(icon)) failures.push(`${name} Claude plugin icon must be a square 512–2048 px PNG under 2 MB`);
   if (!existsSync(join(plugin, "LICENSE"))) failures.push(`${name} must include LICENSE`);

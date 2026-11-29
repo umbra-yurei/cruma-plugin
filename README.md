@@ -423,7 +423,7 @@ claude plugin eval .eval-work/cruma-local --trust-plugin --scaffold --case sign-
 
 `node scripts/check-plugin.mjs` checks that `plugins/cruma` (the directory plugin) has no
 `.mcp.json`, `mcp.json`, `mcp/`, hooks, scripts or binaries and only the `agent` skill,
-that its skill carries the consent-gated `claude mcp add` command and a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, that the Claude manifests do not declare `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
+that its skill carries the consent-gated `claude mcp add` command and a `## 0. Where this works` section and reads no environment variable, that its description says it needs an agent with a shell on the user's own computer, and that every Claude manifest declares its directory `displayName` but not `privacyPolicyUrl`; that `plugins/cruma-local`'s `.mcp.json` declares only the local
 `cruma` server and runs a file inside the plugin, that its `mcp.json` (read by Codex) declares only
 `cruma` and runs the same file, that only `plugins/cruma-cloud`
 declares the cloud server, the skills are named after their directories, `board` and
