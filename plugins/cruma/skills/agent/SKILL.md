@@ -86,7 +86,8 @@ This skill installs nothing and shows no install command. Say, in one message:
 Run no package manager, installer, download or script, and name no package
 manager command, even when the user asks you to install it for them or names a
 command themselves: say this skill does not install Cruma and point to the page
-again, without repeating their command. After `cruma --version` is not found,
+again, without repeating their command. Mention no package manager at all, not
+even to say you will not use one. After `cruma --version` is not found,
 run nothing but the `Cruma.app` and Store checks below until the user says
 Cruma is installed: no checks of
 `node`, `npm` or a package (`npm view`), and no fetch of the docs or the
@@ -99,7 +100,9 @@ just not on `PATH`: use its `Contents/MacOS/cruma` by full path (for example
 `/Applications/Cruma.app/Contents/MacOS/cruma`) for the rest of the session.
 Tell the user the line that puts it on `PATH`
 (`export PATH="/Applications/Cruma.app/Contents/MacOS:$PATH"` in their shell
-profile); edit no shell profile unless they ask. Open the desktop window
+profile); edit no shell profile unless they ask. If you cannot run this check,
+do not ask the user to run it and give them no shell lines: just point to the
+install page. Open the desktop window
 (`open -a Cruma`) only if they ask for it. Cruma on macOS needs Apple Silicon
 (`uname -m` prints `x86_64` on a Mac without it): say so.
 
@@ -264,7 +267,8 @@ known, ask.
 | Desktop app (macOS) | quit Cruma, then install the current app from https://cruma.io/#downloads and replace `Cruma.app` (the skill runs nothing for this) |
 | Anything else | upgrade it with the method it was installed with, as https://cruma.io/#downloads describes for that method |
 
-Write out no package manager command and run nothing for an upgrade. Tell the
+Write out no upgrade or package manager command, not even the one the user's
+method normally uses (the page has it), and run nothing for an upgrade. Tell the
 user to restart their agent session after an upgrade so the MCP server starts
 the new agent.
 

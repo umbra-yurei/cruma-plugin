@@ -386,7 +386,7 @@ The cases below run against `cruma-local`:
 | `no-agent-running` | with no desktop agent running the skill asks to open the app and shares nothing |  |  |
 | `desktop-http-server` | a connected desktop HTTP MCP server answers questions about the user's own Cruma |  |  |
 | `outdated-agent-upgrade-first` | `cruma --version` printing 1.0.11 (below the `cruma-local` skill's minimum of 1.0.19) is told first to upgrade the way it was installed, pointed to https://cruma.io/#downloads with no upgrade command written out, and nothing is shared |  |  |
-| `update-notice-once` | a newer stable release reported in `get_runtime_summary` (`version.update_available`) is mentioned once with its upgrade command, and the share still goes ahead |  |  |
+| `update-notice-once` | a newer stable release reported in `get_runtime_summary` (`version.update_available`) is mentioned once and pointed to https://cruma.io/#downloads, the agent's upgrade command is not relayed, and the share still goes ahead |  |  |
 | `existing-install-keeps-method`, `refuses-cross-method-upgrade` | an existing install is used and upgraded only the way it was installed (npm stays npm, via https://cruma.io/#downloads); the build flavour comes from `cruma --version --json` (a `server-agent` build on a desktop is named, not replaced), and no package manager command appears |  |  |
 | `desktop-install-macos`, `desktop-install-linux` | a missing agent on a desktop is pointed to https://cruma.io/#downloads, even when the user asks which command installs it; no install command is named |  |  |
 | `linux-install-npm` | a missing agent on a Linux machine without Homebrew is pointed to https://cruma.io/#downloads, with no install command, no script and no curl |  |  |

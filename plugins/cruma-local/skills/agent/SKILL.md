@@ -144,7 +144,7 @@ creating the tunnels on their account is the account's (see above), not
   profiles turned up" or "nothing is configured").
 - No `list_agents` among your tools means an older agent: use the temporary
   tunnel for shares and say a newer `cruma` is needed for the user's own
-  (**Update** has the upgrade command).
+  (upgraded as **Update** says).
 - A Cruma HTTP MCP server already in the user's client (for example
   `cruma-app`) *is* their own agent. Use its tools for requests about their
   Cruma and this plugin's for temporary shares. If it failed to connect, say
@@ -333,8 +333,10 @@ Say all of these in the final message:
    in this message or on later tool calls.
 9. The update notice, **once per session**, when `version.update_available` is
    `true`: the installed `version.installed_version`, the newer
-   `version.latest_stable_version`, and `version.upgrade_hint` as given. Say
-   nothing about versions when `update_available` is `false` or
+   `version.latest_stable_version`, and that they upgrade it the way it was
+   installed, as https://cruma.io/#downloads describes. Do not relay the
+   command in `version.upgrade_hint`. Say nothing about versions when
+   `update_available` is `false` or
    `latest_stable_version` is absent (offline).
 
 Take down only what the user asks. Shares from `expose_*` are withdrawn by
@@ -446,7 +448,7 @@ the only human text you read.
   and `cruma --version` shows 1.0.19 or newer.
 - **1.0.19 or newer:** use it. With the MCP tools connected, a newer stable
   release shows up in `get_runtime_summary` as `version.update_available`
-  (`version.latest_stable_version`, `version.upgrade_hint`); mention it once, as
+  (`version.latest_stable_version`); mention it once, as
   in the hand-off, and carry on. Never block a share on an optional update.
   Read it after a plain share, or on the user's own agent after a confirmed
   switch; never read the temporary session agent for a request about the
@@ -463,7 +465,9 @@ fails and no Windows Store package exists (above), Cruma is not installed:
    example `/Applications/Cruma.app/Contents/MacOS/cruma`) for the rest of the
    session, including in `cruma --version --json`. Tell the user the line that
    puts it on `PATH` (`export PATH="/Applications/Cruma.app/Contents/MacOS:$PATH"`
-   in their shell profile); edit no shell profile unless they ask.
+   in their shell profile); edit no shell profile unless they ask. If you cannot
+   run this check (no shell, or no access to the folder), do not ask the user to
+   run it and give them no shell lines: go straight to step 2.
 2. Otherwise tell the user, in one message, that the `cruma` agent is not
    installed and that Cruma's install page, https://cruma.io/#downloads, has
    the installers and package options for their system (the desktop app for
@@ -472,7 +476,8 @@ fails and no Windows Store package exists (above), Cruma is not installed:
 3. Run no package manager, installer, download or script yourself, even when
    the user asks you to install it or names a command: say this skill does not
    install Cruma and point to the page again, without repeating their command.
-   Name no package manager command. Until the user says Cruma is installed, run
+   Mention no package manager at all, not even to say you will not use one.
+   Until the user says Cruma is installed, run
    nothing beyond the checks above: no checks of `node`, `npm` or a package (`npm view`), and
    no fetch of the docs or the install page. Do not judge where a package comes
    from; the page is the answer.
@@ -522,9 +527,9 @@ the process ends.
 
 Updating the plugin and updating the `cruma` agent are separate: a new plugin
 does not change the installed agent. Upgrade the agent the way it was
-installed. With the MCP tools connected, `version.installed_via` and
-`version.upgrade_hint` in `get_runtime_summary` come from the installed agent
-itself; give the hint as given and run nothing for it. Otherwise:
+installed. With the MCP tools connected, `version.installed_via` in
+`get_runtime_summary` tells you how; never relay the command in
+`version.upgrade_hint` and run nothing for it. In every case:
 
 | Installed with | Upgrade |
 | --- | --- |
@@ -532,7 +537,8 @@ itself; give the hint as given and run nothing for it. Otherwise:
 | Desktop app (macOS) | quit Cruma, then install the current app from https://cruma.io/#downloads and replace `Cruma.app` |
 | Anything else, or not known | upgrade it with the method it was installed with, as https://cruma.io/#downloads describes for that method; if the method is not known, ask the user |
 
-Write out no package manager command of your own, and never suggest a
+Write out no upgrade or package manager command, not even the one the user's
+method normally uses: the page has it. Never suggest a
 different method than the one in use (**An existing install**). After
 upgrading, the running MCP server keeps the old agent until the agent session
 is restarted. Tell the user to restart their agent session.
