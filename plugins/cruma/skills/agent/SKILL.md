@@ -41,19 +41,13 @@ If Cruma's MCP tools are in your tool list, go on to section 1. Otherwise:
   their own computer can do it. Do not work around it with an install, a
   downloaded script, `sudo`, or the same command again with other permissions
   or outside the sandbox, and start no file server.
-- **A hint, not a gate:** when the user names a port, probe it before you share
-  it (`curl -sI http://localhost:<port>`; PowerShell:
-  `Invoke-WebRequest -Method Head http://localhost:<port>`). If nothing answers,
-  say so ("Nothing answers on port 3000 here. Is your dev server running, and is
-  it on this computer?") and let the user decide.
 
 Pointers to give when this environment cannot do it:
 
 - An AI coding agent running on their own computer (for example Claude Code,
-  Codex or Cursor) can do it with this skill. In Claude Code, for example, the
-  plugin installs with `claude plugin marketplace add umbra-yurei/cruma-plugin`
-  then `claude plugin install cruma@cruma-plugin` (a plugin installed from
-  claude.ai is already synced into Claude Code at its next session start);
+  Codex or Cursor) can do it with this skill. How to add the plugin to such an
+  agent is on https://github.com/umbra-yurei/cruma-plugin (plugins chosen on
+  claude.ai are already synced into Claude Code at its next session start);
   Claude Code itself installs as https://code.claude.com/docs/en/overview
   describes.
 - You can still answer questions about Cruma from its docs

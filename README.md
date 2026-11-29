@@ -68,10 +68,8 @@ works", is the order it follows:
 - with no shell, it says it cannot install or run anything from there and points
   to such an agent, starting nothing.
 
-Before sharing a port it probes `localhost:<port>` (`curl -sI`, or
-`Invoke-WebRequest` in PowerShell) as a hint: when nothing answers it says so
-and asks whether your dev server is running on that computer. It still answers
-questions about Cruma from the docs and points account questions to `cruma-cloud`.
+It still answers questions about Cruma from the docs and points account
+questions to `cruma-cloud`.
 
 The skill (`cruma:agent`) then works in three steps and asks before the
 second and third:
@@ -103,8 +101,7 @@ service other than the declared connectors?": yes, as described here. The plugin
 declares no connectors.
 
 - **Runs, on your computer, each after a yes where it changes something:**
-  `cruma --version`, and `curl -sI http://localhost:<port>` to see whether
-  your dev server answers before sharing it; `claude mcp add --scope user cruma -- cruma mcp`;
+  `cruma --version`; `claude mcp add --scope user cruma -- cruma mcp`;
   and `cruma proxy http <port> --json` or `cruma serve <folder> --json`.
 - **Fetches:** nothing. It installs nothing; you install `cruma` yourself from
   https://cruma.io/#downloads. The plugin ships no scripts and pipes nothing
