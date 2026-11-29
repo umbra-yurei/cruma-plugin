@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const directory = join(root, "plugins/cruma");
+const directory = join(root, "plugins/cruma-io");
 const local = join(root, "plugins/cruma-local");
 const cloud = join(root, "plugins/cruma-cloud");
 const failures = [];
@@ -101,7 +101,7 @@ for (const [plugin, name] of [[local, "cruma-local"], [cloud, "cruma-cloud"]]) {
   }
 }
 
-for (const [plugin, name] of [[directory, "cruma"], [local, "cruma-local"], [cloud, "cruma-cloud"]]) {
+for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"], [cloud, "cruma-cloud"]]) {
   const versions = [".claude-plugin/plugin.json", "plugin.json"].map((file) => json(plugin, file).version);
   if (new Set(versions).size !== 1 || !versions[0]) failures.push(`${name} manifest versions differ or are missing`);
   // The directory's automated review blocks on its UNKNOWN_KEY finding for privacyPolicyUrl, so the
@@ -120,13 +120,13 @@ const cloudClaude = Object.keys(json(cloud, ".mcp.json").mcpServers ?? {});
 const cloudCodex = Object.keys(json(cloud, "mcp.json").mcpServers);
 if (cloudClaude.join() !== "cruma-cloud" || cloudCodex.join() !== "cruma-cloud") failures.push("cruma-cloud manifests must declare only `cruma-cloud`");
 const marketplace = json(root, ".claude-plugin/marketplace.json");
-for (const name of ["cruma", "cruma-local", "cruma-cloud"]) {
+for (const name of ["cruma-io", "cruma-local", "cruma-cloud"]) {
   if (marketplace.plugins.find((plugin) => plugin.name === name)?.source !== `./plugins/${name}`) failures.push(`marketplace ${name} source must be ./plugins/${name}`);
 }
-if (!/coding agent with a shell on your own computer/.test(marketplace.plugins.find((plugin) => plugin.name === "cruma")?.description ?? "")) failures.push("marketplace cruma entry description must say it needs a coding agent with a shell on your own computer");
-if (!marketplace.plugins.find((plugin) => plugin.name === "cruma")?.relevance) failures.push("marketplace cruma entry must keep its relevance block");
-if (marketplace.plugins.find((plugin) => plugin.name === "cruma-local")?.relevance) failures.push("marketplace cruma-local entry must not carry relevance; only cruma is suggested");
+if (!/coding agent with a shell on your own computer/.test(marketplace.plugins.find((plugin) => plugin.name === "cruma-io")?.description ?? "")) failures.push("marketplace cruma-io entry description must say it needs a coding agent with a shell on your own computer");
+if (!marketplace.plugins.find((plugin) => plugin.name === "cruma-io")?.relevance) failures.push("marketplace cruma-io entry must keep its relevance block");
+if (marketplace.plugins.find((plugin) => plugin.name === "cruma-local")?.relevance) failures.push("marketplace cruma-local entry must not carry relevance; only cruma-io is suggested");
 for (const plugin of marketplace.plugins) if ("version" in plugin) failures.push(`marketplace entry ${plugin.name} must not set version`);
 
 if (failures.length) { console.error(failures.map((failure) => `check-plugin: ${failure}`).join("\n")); process.exit(1); }
-console.log(`check-plugin: ok (cruma ${count(directory)} files; cruma-local ${count(local)} files; cruma-cloud ${count(cloud)} files)`);
+console.log(`check-plugin: ok (cruma-io ${count(directory)} files; cruma-local ${count(local)} files; cruma-cloud ${count(cloud)} files)`);
