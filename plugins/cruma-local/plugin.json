@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cruma-local",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Publish a dev server or a folder, several sites at once, with explicit approval.",
   "author": {
     "name": "Cruma"
