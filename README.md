@@ -558,12 +558,9 @@ mock directory that the generator does not produce. The merge queue runs it on
 changes to `evals/` and to cruma-sdk, so a hand edit to a generated mock, a
 hand-written mock added beside them, or a result type changed in cruma-sdk
 without regenerating, fails the queue.
-Everything the `directory-*` stand-in `cruma` prints is generated too
-(`evals/fake-cruma/cli/`: the `--json` ready line, `--version` in both forms, and the `--help` texts, written
-from the real startup-line type and the CLI's clap definition), except the sign-in files added for
-`directory-not-signed-in` (`auth-status-signed-in.txt`, `auth-status-anonymous.txt`,
-`error-not-registered.json`, `help-auth.txt`, `help-auth-status.txt`), which copy agent 1.0.22's
-`cruma auth status` output, `--require-registered` refusal and `--help` texts by hand. Only the `cruma-cloud` mocks are hand-written.
+Everything the `directory-*` stand-in `cruma` prints is generated from the real startup-line,
+account-status and clap definitions, including the `directory-not-signed-in` auth status,
+`--require-registered` refusal and help output. Only the `cruma-cloud` mocks are hand-written.
 
 The suite does not run an installer: the MCP server only connects once `cruma`
 is available. The `windows-store-alias-missing` case runs with no shell and no
