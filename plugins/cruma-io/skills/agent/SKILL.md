@@ -1,6 +1,6 @@
 ---
 name: agent
-description: Use Cruma to put a local dev server port or a folder of files on a public HTTPS URL from the user's signed-in Cruma account, optionally behind a password login, and to point the user to Cruma's install page when the agent is missing. Sharing needs an agent with a shell on the user's own computer (for example Claude Code, Codex or Cursor); where the environment does not allow installing or running Cruma, such as a hosted chat's sandbox, it says so and points there. Works through the cruma command line only. Installs nothing; asks before making anything public, and asks the user to sign in to Cruma first when the agent is not signed in.
+description: Use Cruma to put a local dev server port or a folder of files on a public HTTPS URL from the user's signed-in Cruma account, optionally behind a password login, and to point the user to Cruma's install page when the agent is missing. Never installs Cruma or runs an installer or package manager, even when the user asks, consents or names one; it points to the install page instead. Sharing needs an agent with a shell on the user's own computer (for example Claude Code, Codex or Cursor); where the environment does not allow installing or running Cruma, such as a hosted chat's sandbox, it says so and points there. Works through the cruma command line only; asks before making anything public, and asks the user to sign in to Cruma first when the agent is not signed in.
 ---
 
 # Cruma tunnels
@@ -69,6 +69,9 @@ found, go to section 2.
 
 This skill installs nothing and shows no install command. Say, in one message:
 
+- **Never run an installer or package manager, even when the user asks you to,
+  consents or names the command.** Point them to Cruma's install page instead,
+  without repeating their command.
 - that the `cruma` agent is not installed;
 - that Cruma's install page, https://cruma.io/#downloads, has the installers
   and package options for their system (the desktop app for macOS on Apple
@@ -81,11 +84,8 @@ End that message with an explicit question such as "Tell me when it is
 installed and `cruma --version` works?" Then stop. A request to install Cruma
 is not consent to share anything.
 
-Run no package manager, installer, download or script, and name no package
-manager command, even when the user asks you to install it for them or names a
-command themselves: say this skill does not install Cruma and point to the page
-again, without repeating their command. Mention no package manager at all, not
-even to say you will not use one. After `cruma --version` is not found,
+Run no download or script, and mention no package manager at all beyond the
+rule above, not even to say you will not use one. After `cruma --version` is not found,
 run nothing but the `Cruma.app` and Store checks below until the user says
 Cruma is installed: no checks of
 `node`, `npm` or a package (`npm view`), and no fetch of the docs or the
