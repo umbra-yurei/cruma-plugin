@@ -23,5 +23,7 @@ Options:
       --require-registered           Refuse to start unless the tunnel has registered credentials (never fall back to an anonymous tunnel)
       --tunnel-id <TID>              
       --secret-key <SK>              
+      --agent <ID>                   Add the share to the running signed-in agent with this id (see `cruma mcp`'s list_agents); with --profile NAME, to the one running that profile
+      --standalone                   Start this command's own agent, with its own tunnel, even when a signed-in agent is running. Without it, the share is added to the running signed-in agent as one more site on its tunnel, and it lasts while that agent runs (the `ready` line says `lifetime: agent`)
   -h, --help                         Print help
 
