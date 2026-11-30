@@ -72,6 +72,10 @@ for (const command of shareCommands) {
 }
 if (!shareCommands.some((line) => line.includes("cruma proxy http <port> --require-registered --json")) || !shareCommands.some((line) => line.includes("cruma serve <folder> --require-registered --json"))) failures.push("cruma agent skill must give `cruma proxy http <port> --require-registered --json` and `cruma serve <folder> --require-registered --json`");
 if (!/^## 3\. Sharing needs a signed-in Cruma account/m.test(directorySkill) || !directorySkill.includes("`cruma auth status`") || !directorySkill.includes("`cruma auth login`")) failures.push("cruma agent skill must check `cruma auth status` and send a signed-out user to `cruma auth login` in a `## 3. Sharing needs a signed-in Cruma account` section");
+const directoryReadme = readFileSync(join(directory, "README.md"), "utf8");
+for (const required of ["--require-registered", "cruma auth status", "https://cruma.io/privacy"]) {
+  if (!directoryReadme.includes(required)) failures.push(`plugins/cruma-io/README.md must exist and name ${required}`);
+}
 if (/anonymous tunnels? (need|needs) no|time-limited|sign in later/i.test(directorySkill)) failures.push("cruma agent skill must not offer anonymous or time-limited tunnels");
 if (/hdiutil|ditto |codesign|spctl|curl -f|\.dmg/.test(directorySkill)) failures.push("cruma agent skill must not carry a download-and-install procedure");
 if (/session_context|\/cruma:(board|memory)|skills\/(board|memory)/.test(directorySkill)) failures.push("cruma agent skill must not contain cloud session, board, or memory instructions");

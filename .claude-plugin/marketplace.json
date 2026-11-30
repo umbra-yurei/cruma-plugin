@@ -9,7 +9,7 @@
     {
       "name": "cruma-io",
       "source": "./plugins/cruma-io",
-      "description": "Publish a dev server or a folder on a public URL from your signed-in Cruma account with the Cruma tunnel agent's command line; points you to cruma.io to install the agent when it is missing, and asks you to sign in with `cruma auth login` when it is not signed in. Needs a coding agent with a shell on your own computer (for example Claude Code or Codex); where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only: it installs nothing and connects no MCP server; the bundled MCP server is in the cruma-local plugin.",
+      "description": "Publish a dev server or a folder on a public URL from your signed-in Cruma account (Cruma agent 1.0.18 or newer) with the Cruma tunnel agent's command line; points you to cruma.io to install the agent when it is missing, and asks you to sign in with `cruma auth login` when it is not signed in. Needs a coding agent with a shell on your own computer (for example Claude Code or Codex); where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only: it installs nothing and connects no MCP server; the bundled MCP server is in the cruma-local plugin.",
       "homepage": "https://cruma.io",
       "repository": "https://github.com/umbra-yurei/cruma-plugin",
       "relevance": {

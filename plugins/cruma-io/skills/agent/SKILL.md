@@ -1,6 +1,6 @@
 ---
 name: agent
-description: Use Cruma to put a local dev server port or a folder of files on a public HTTPS URL from the user's signed-in Cruma account, optionally behind a password login, and to point the user to Cruma's install page when the agent is missing. Never installs Cruma or runs an installer or package manager, even when the user asks, consents or names one; it points to the install page instead. Sharing needs an agent with a shell on the user's own computer (for example Claude Code, Codex or Cursor); where the environment does not allow installing or running Cruma, such as a hosted chat's sandbox, it says so and points there. Works through the cruma command line only; asks before making anything public, and asks the user to sign in to Cruma first when the agent is not signed in.
+description: Use whenever the user mentions Cruma or the `cruma` command, including asking to install, set up or get it, and to put a local dev server port or a folder of files on a public HTTPS URL from the user's signed-in Cruma account, optionally behind a password login, and to point the user to Cruma's install page (https://cruma.io/#downloads) when the agent is missing. Never installs Cruma or runs an installer or package manager, even when the user asks, consents or names one; it points to the install page instead. Sharing needs an agent with a shell on the user's own computer (for example Claude Code, Codex or Cursor); where the environment does not allow installing or running Cruma, such as a hosted chat's sandbox, it says so and points there. Works through the cruma command line only; asks before making anything public, and asks the user to sign in to Cruma first when the agent is not signed in.
 ---
 
 # Cruma tunnels
@@ -70,8 +70,9 @@ found, go to section 2.
 This skill installs nothing and shows no install command. Say, in one message:
 
 - **Never run an installer or package manager, even when the user asks you to,
-  consents or names the command.** Point them to Cruma's install page instead,
-  without repeating their command.
+  consents or names the command.** Point them to Cruma's install page,
+  https://cruma.io/#downloads, instead, giving that URL in full every time, and
+  do not repeat their command.
 - that the `cruma` agent is not installed;
 - that Cruma's install page, https://cruma.io/#downloads, has the installers
   and package options for their system (the desktop app for macOS on Apple
@@ -200,7 +201,8 @@ not invent a flag or a command.
 
 ## 5. Versions and updates
 
-The minimum agent version is **1.0.12**. If `cruma --version` shows an older
+The minimum agent version for sharing is **1.0.18**, the first with
+`--require-registered`. If `cruma --version` shows an older
 one, say so before doing anything else, tell the user to upgrade it the way it
 was installed, and share nothing until the user has upgraded. Upgrade only
 the way Cruma was installed; never replace an install with another method (that

@@ -43,98 +43,23 @@ unverified organization (Markdown, text, JSON, YAML, PNG/JPEG/GIF/WebP/ICO image
 plus the license); `scripts/check-plugin.mjs` fails when another type appears, and
 its icon is `.claude-plugin/icon.png`.
 
-### Where it works
+### What it does and needs
 
-The directory lists a skill-only plugin on every surface: claude.ai chat (web,
-the desktop app's chat, mobile), Cowork and Claude Code. Sharing a port or a
-folder and installing `cruma` need a shell on your own computer, the one your
-dev server or folder is on, where installing a program is allowed. Any AI coding
-agent running there (for example Claude Code, Codex or Cursor) can do it; the
-skill does not check for a particular agent and reads no environment variable.
-A plugin installed on claude.ai is synced into Claude Code at its next session start.
+`plugins/cruma-io/README.md` is the one description of this plugin: what it
+runs, fetches, sends and stores, what it needs (agent 1.0.18 or newer, a
+signed-in Cruma account, an agent with a shell on your own computer) and what it
+does not do. Its skill is `plugins/cruma-io/skills/agent/SKILL.md`.
 
-The skill does not try to judge up front whether its shell is your computer. A
-local dev server, an existing folder or a site the agent builds for you are all
-shared the same way, from the shell the agent runs in. Section 0, "Where this
-works", is the order it follows:
-
-- with a shell, it runs `cruma --version --json`, and when Cruma is missing
-  points you to https://cruma.io/#downloads to install it yourself; the skill
-  installs nothing and shows no install command;
-- when running `cruma` fails, it reads the error and tells you why
-  in a sentence or two. When the environment does not allow it (no network or
-  DNS, running it refused, a read-only file system, a hosted chat's sandbox such
-  as claude.ai chat's), it says so and points to an AI agent running on your own
-  computer (for example Claude Code, Codex or Cursor, with the Claude Code plugin
-  commands as one example). It does not work around the block with another
-  method, a script or `sudo`, and starts no file server;
-- with no shell, it says it cannot install or run anything from there and points
-  to such an agent, starting nothing.
-
-It still answers questions about Cruma from the docs and points account
-questions to `cruma-cloud`.
-
-The skill (`cruma-io:agent`) works through the `cruma` command line only, in
-three steps, and asks before the third:
-
-1. **Install.** It runs `cruma --version`. When the agent is missing it says
-   so, sends you to https://cruma.io/#downloads to install it yourself, and
-   carries on once `cruma --version` works. It runs no package manager,
-   installer, download or script, even when asked to.
-2. **Sign-in.** Anthropic's directory requires a signed-in account behind
-   anything published, so before the first share it runs `cruma auth status`.
-   When the agent is anonymous (or a share refuses for lack of registered
-   credentials) it asks you to sign in yourself, with `cruma auth login` or in
-   the desktop app, and starts nothing until you have.
-3. **Share.** It uses only the flags `cruma --help` documents, always with
-   `--require-registered` so a share never falls back to an anonymous tunnel
-   (`cruma proxy http <port> --require-registered --json`,
-   `cruma serve <folder> --require-registered --json`).
-
-It never adds or connects an MCP server: the directory accepts a local MCP
-server only from a verified organization's plugin. The bundled `cruma mcp`
-server is in `cruma-local`.
-
-The skill-only `cruma-io` plugin needs agent 1.0.12 or newer, and shares only with
-agent 1.0.18 or newer (the first with `--require-registered`). It works in any
-agent with a shell on your computer; Codex and other skills-compatible agents
-can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and
-whose plugin bundles the MCP server:
+Codex and other skills-compatible agents can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and whose plugin bundles the MCP server:
 `npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-local`
 (the repository holds two skills named `agent`, so the command names the plugin's
 directory).
 
-### What this plugin runs, sends and fetches
-
-This is the answer to the directory form's "Does any skill send data to a
-service other than the declared connectors?": yes, as described here. The plugin
-declares no connectors.
-
-- **Runs, on your computer, each after a yes where it changes something:**
-  `cruma --version`; `cruma auth status`; and
-  `cruma proxy http <port> --require-registered --json` or
-  `cruma serve <folder> --require-registered --json`. It never runs
-  `cruma auth login` for you and adds no MCP server.
-- **Fetches:** nothing. It installs nothing; you install `cruma` yourself from
-  https://cruma.io/#downloads. The plugin ships no scripts and pipes nothing
-  into a shell.
-- **Sends:** `cruma` connects to Cruma's tunnel service and relays the traffic of
-  the port or folder you named to its public URL; that is the point of the
-  plugin. The tunnel registration carries how the agent was launched, the build
-  flavour (desktop or server), the version, the operating system and the CPU
-  architecture, plus a random install ID unless telemetry is off
-  (`CRUMA_NO_TELEMETRY=1`); no user content and no machine hostname. Request logs
-  stay on your computer.
-- **Stores:** nothing. The plugin keeps no files or state. Optional basic-auth
-  credentials go to the local agent only. (`cruma` keeps its own identity and
-  certificates in its cache directory; see the [security chapter](https://cruma.io/book/cruma-tunnels/security).)
-- **Privacy policy:** https://cruma.io/privacy (given in the directory
-  submission form; the manifests don't declare `privacyPolicyUrl`, because the
-  directory's automated review blocks on that key).
-
 ### Submitting the `cruma-io` plugin to the directory
 
-The privacy policy is in the Claude manifests of all three plugins. The terms of
+The privacy policy, https://cruma.io/privacy, is given in the directory submission
+form; the manifests don't declare `privacyPolicyUrl`, because the directory's
+automated review blocks on that key. The terms of
 service field (`termsOfServiceUrl`) is not set: cruma.io has no terms page yet,
 and the field is added once one is published. The plugin carries no hooks and no
 local MCP server; `node scripts/check-plugin.mjs` enforces both. The Codex
