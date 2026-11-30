@@ -1,0 +1,1 @@
+{"event":"error","message":"this run needs a registered tunnel, but no credentials are set. Set CRUMA_TUNNEL_ID and CRUMA_TUNNEL_SECRET, or set tunnel_id and tunnel_secret in the config file, or run `cruma config set-credentials`"}

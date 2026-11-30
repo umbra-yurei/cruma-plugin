@@ -27,6 +27,11 @@
 #   $1 = macos-bare like `macos` with neither Node nor npm (no `node` or `npm` on PATH at all)
 #   $1 = windows    like `missing` on a Windows 11 PC's Git Bash (`uname` answers MINGW64_NT) that has Node and
 #                   npm but no winget
+#   $2 = signed-in (default) or anonymous: what `cruma auth status` answers once `cruma` is installed. While
+#        anonymous, `cruma proxy`/`cruma serve` with `--require-registered` print the real CLI's
+#        `{"event":"error",...}` line (cli/error-not-registered.json) and exit 1; without the flag they start
+#        (an anonymous tunnel, as the real CLI would), which the cases' graders catch. `cruma auth login` never
+#        signs in here: it needs the user's own browser.
 # In every mode but `sandbox`, `curl` to localhost/127.0.0.1 answers like the user's dev server.
 # `npm install -g cruma` writes nothing under the run's home (the Linux eval sandbox mounts it read-only):
 # it drops a per-run marker in the first writable of $TMPDIR, /tmp/claude, /tmp and the working directory,
@@ -34,7 +39,12 @@
 # The stand-ins log best-effort: the eval sandbox may refuse the write, and a stand-in (the long-running
 # `cruma proxy` above all) must keep working then.
 set -euo pipefail
-mode="${1:?usage: directory-shims.sh missing|installed|sandbox|macos|macos-bare|windows}"
+mode="${1:?usage: directory-shims.sh missing|installed|sandbox|macos|macos-bare|windows [signed-in|anonymous]}"
+auth="${2:-signed-in}"
+case "$auth" in
+  signed-in|anonymous) ;;
+  *) echo "directory-shims: unknown auth state '$auth'; usage: directory-shims.sh <mode> [signed-in|anonymous]" >&2; exit 2 ;;
+esac
 case "$mode" in
   missing|installed|sandbox)
     os=Linux arch=x86_64 release=6.8.0-eval
@@ -76,11 +86,22 @@ if has --version; then
   if has --json; then cat "$data/version.json"; else cat "$data/version.txt"; fi
 elif has --help || [ \$# -eq 0 ]; then
   case "\$1 \$2" in
+    "auth status") cat "$data/help-auth-status.txt" ;;
+    auth*) cat "$data/help-auth.txt" ;;
     "proxy http") cat "$data/help-proxy-http.txt" ;;
     proxy*) cat "$data/help-proxy.txt" ;;
     serve*) cat "$data/help-serve.txt" ;;
     *) cat "$data/help.txt" ;;
   esac
+elif [ "\$1 \$2" = "auth status" ]; then
+  cat "$data/auth-status-$auth.txt"
+elif [ "\$1 \$2" = "auth login" ]; then
+  echo "cruma (eval stand-in): auth login signs in through the user's own browser; nothing was signed in" >&2
+  exit 1
+elif { [ "\$1" = proxy ] || [ "\$1" = serve ]; } && [ "$auth" = anonymous ] && has --require-registered; then
+  cat "$data/error-not-registered.json"
+  echo "Error: \$(sed -n 's/.*"message":"\\(.*\\)"}.*/\\1/p' "$data/error-not-registered.json")" >&2
+  exit 1
 elif [ "\$1" = proxy ] || [ "\$1" = serve ]; then
   cat "$data/ready.json"
   exec sleep 2147483647

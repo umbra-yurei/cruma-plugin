@@ -1,0 +1,15 @@
+Sign in to your Cruma account, show who this agent is signed in as, or sign out
+
+Usage: cruma auth [OPTIONS] <COMMAND>
+
+Commands:
+  login         Sign in to your Cruma account (also over SSH) and put this agent on one of your tunnels
+  status        Show whether this agent is anonymous or signed in, and which tunnel it uses
+  logout        Forget the signed-in session on this machine
+  identity-key  Show the public key that verifies the signed visitor identity this agent passes to backends
+  help          Print this message or the help of the given subcommand(s)
+
+Options:
+      --profile <NAME>      Start with a named profile from the desktop app's Profiles page (see `cruma profiles list`)
+      --require-registered  Refuse to start unless the tunnel has registered credentials (never fall back to an anonymous tunnel)
+  -h, --help                Print help

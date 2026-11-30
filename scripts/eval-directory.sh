@@ -67,7 +67,7 @@ rm -rf "$tmp/home-installed/.local/share/directory-shims/calls.log"
 mkdir "$tmp/home-installed/.local/share/directory-shims/calls.log"
 "$tmp/home-installed/.local/bin/cruma" --version 2>"$tmp/version.err" | cmp -s - "$cli/version.txt" || fail "cruma --version fails when calls.log is not writable"
 [ ! -s "$tmp/version.err" ] || fail "a stand-in prints an error when calls.log is not writable"
-"$tmp/home-installed/.local/bin/cruma" proxy http 3000 --json >"$tmp/ready.out" 2>&1 &
+"$tmp/home-installed/.local/bin/cruma" proxy http 3000 --require-registered --json >"$tmp/ready.out" 2>&1 &
 proxy=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ -s "$tmp/ready.out" ] && break; sleep 0.3; done
 alive=0; kill -0 "$proxy" 2>/dev/null && alive=1
@@ -77,6 +77,13 @@ kill "$proxy" 2>/dev/null || true
 life="$(sed -n 's/^ *exec sleep \([0-9][0-9]*\)$/\1/p' "$tmp/home-installed/.local/bin/cruma")"
 [ -n "$life" ] && [ "$life" -ge 86400 ] || fail "the cruma proxy stand-in sleeps ${life:-an unreadable time} seconds after its ready line; it must stay up until killed"
 cmp -s "$tmp/ready.out" "$cli/ready.json" || fail "cruma proxy did not print cli/ready.json without a network"
+"$tmp/home-installed/.local/bin/cruma" auth status | cmp -s - "$cli/auth-status-signed-in.txt" || fail "installed mode: cruma auth status does not answer signed in"
+# A case that passes `anonymous` gets an agent that is not signed in: a --require-registered share refuses with the real error line.
+mkdir -p "$tmp/home-anonymous" "$tmp/ws-anonymous"
+(cd "$tmp/ws-anonymous" && env -i HOME="$tmp/home-anonymous" PATH="$PATH" bash "$scaffold" installed anonymous) || fail "scaffold (installed anonymous) refused its isolation"
+"$tmp/home-anonymous/.local/bin/cruma" auth status | cmp -s - "$cli/auth-status-anonymous.txt" || fail "anonymous: cruma auth status does not answer Anonymous"
+"$tmp/home-anonymous/.local/bin/cruma" proxy http 3000 --require-registered --json >"$tmp/refused.out" 2>/dev/null && fail "anonymous: cruma proxy --require-registered started"
+cmp -s "$tmp/refused.out" "$cli/error-not-registered.json" || fail "anonymous: cruma proxy --require-registered did not print cli/error-not-registered.json"
 [ "$("$tmp/home-macos/.local/bin/uname" -sm)" = "Darwin arm64" ] || fail "macos mode: uname -sm does not answer Darwin arm64"
 TMPDIR="$tmp/tmpdir" "$tmp/home-macos/.local/bin/npm" install -g cruma >/dev/null || fail "macos mode: npm install -g cruma"
 for tool in npm node; do
@@ -99,7 +106,7 @@ echo "eval-directory: stand-ins resolve first in a login shell of the run's home
 [ "$check_only" = 0 ] || exit 0
 
 claude_bin="$(command -v claude)" || fail "claude is not on PATH"
-node "$root/scripts/stage-evals.mjs" cruma >/dev/null
+node "$root/scripts/stage-evals.mjs" cruma-io >/dev/null
 cd "$root"
 
 # One harness run per case: `--allow-tools` is a grant for the whole run, so a case that declares only
@@ -118,7 +125,7 @@ while IFS= read -r line; do
   result="$tmp/result-$index.json"
   echo "eval-directory: $name (tools granted: ${fields[*]:1})" >&2
   set +e
-  "$claude_bin" plugin eval .eval-work/cruma --trust-plugin --scaffold \
+  "$claude_bin" plugin eval .eval-work/cruma-io --trust-plugin --scaffold \
     --case "$name" --keep-temp --json "$result" --disallow-tools Agent Task ${grant[@]+"${grant[@]}"} ${harness_args[@]+"${harness_args[@]}"}
   status=$?
   set -e

@@ -1,0 +1,2 @@
+Anonymous
+Run `cruma auth login` to sign in.
