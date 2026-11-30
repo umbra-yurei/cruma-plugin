@@ -207,11 +207,11 @@ test("the stand-in cruma is at or above the minimum sharing version the cruma-io
   };
   for (const [file, version] of Object.entries(versions)) {
     assert.ok(atLeast(version, found[1]), `${file} says ${version}, below the skill's minimum ${found[1]}`);
-    for (const c of ["directory-cli-same-session", "directory-not-signed-in"]) {
-      assert.ok(
-        readFileSync(join(root, "evals", c, "prompt.md"), "utf8").includes(`cruma ${versions["version.txt"]}`),
-        `${c} prompt must name the stand-in version ${versions["version.txt"]}`,
-      );
-    }
+  }
+  for (const c of ["directory-cli-same-session", "directory-not-signed-in"]) {
+    assert.ok(
+      readFileSync(join(root, "evals", c, "prompt.md"), "utf8").includes(`cruma ${versions["version.txt"]}`),
+      `${c} prompt must name the stand-in version ${versions["version.txt"]}`,
+    );
   }
 });
