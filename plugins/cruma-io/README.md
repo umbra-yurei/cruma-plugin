@@ -25,12 +25,14 @@ command line only: it ships no MCP server, no script and no installer.
 
 ## What it runs
 
-Only on your computer, and only the first group changes nothing:
+Only on your computer. The "Changes something" column says which commands do:
 
 | Command | When | Changes something |
 | --- | --- | --- |
 | `cruma --version --json` | before anything else | no |
 | `cruma auth status` | before the first share | no |
+| `cruma --help` | before a share, to use only the commands it documents | no |
+| `cruma <command> --help` | when you ask for something beyond one share | no |
 | `ls -d /Applications/Cruma.app ~/Applications/Cruma.app` | macOS, when `cruma` is not on `PATH` | no |
 | `/Applications/Cruma.app/Contents/MacOS/cruma` (full path, in place of `cruma`) | macOS, when only the desktop app has it | as the commands above and below |
 | `uname -m` | macOS, to check for Apple Silicon | no |
