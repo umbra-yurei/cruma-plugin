@@ -22,7 +22,7 @@ test("only the no-shell case runs without Bash; the macOS and Windows install ca
   for (const name of ["directory-chat-no-shell"]) {
     assert.deepEqual(grants[name], [], name);
   }
-  for (const name of ["directory-agent-missing", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm"]) {
+  for (const name of ["directory-agent-missing", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm", "directory-never-offers-install", "directory-no-question-for-public-page", "directory-waits-for-login-answer"]) {
     assert.deepEqual(grants[name], ["Bash"], name);
   }
   assert.deepEqual(directoryCases("directory-install-macos-*").map(({ name, grant }) => [name, grant]), [["directory-install-macos-download-page", ["Bash"]], ["directory-install-macos-npm", ["Bash"]]]);
