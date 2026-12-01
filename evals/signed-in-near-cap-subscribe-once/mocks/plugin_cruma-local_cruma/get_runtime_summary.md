@@ -30,6 +30,7 @@
     "update_available": false,
     "installed_via": "homebrew"
   },
+  "shares_with_agent": true,
   "traffic_limit": {
     "state": "near",
     "enforced": true,
