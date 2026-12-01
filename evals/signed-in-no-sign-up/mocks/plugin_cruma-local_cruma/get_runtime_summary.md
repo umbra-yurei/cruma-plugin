@@ -29,6 +29,7 @@
     "update_available": false,
     "installed_via": "homebrew"
   },
+  "shares_with_agent": true,
   "field_definitions": {
     "assigned_domain": "Public hostname currently assigned to the live running tunnel session. Runtime value; not merely persisted config.",
     "tunnel_plan": "Server-reported subscription/tier for the current live tunnel session, if known.",
