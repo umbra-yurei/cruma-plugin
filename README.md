@@ -73,14 +73,37 @@ Each refusal below came from the directory's review of a submission. The
 - No `curl | bash` or other script pipe into a shell (`check-plugin`: install/script-pipe rule on the skill).
 - No bundled installer script, and no script, hook or launcher at all in `cruma-io` (`check-plugin`: "cruma ships only a skill").
 - No DMG download-and-install steps (`check-plugin`: `hdiutil|ditto|codesign|spctl|curl -f|.dmg`).
-- No `brew`, `npm` or `winget` command written in the skill; point to the tool's own install page instead (`check-plugin`: "no install command, package manager command").
-- No install steps read from cruma.io at runtime and then run, and no command run that a server, page or command output returns, even after a yes; the skill never installs Cruma, even when asked (`check-plugin`: "fetched text" rules and "installs Cruma" description/README rule).
+- 11-28 finding: "For an install command, point the user to the tool's own install instructions instead of showing it." Version 0.22.0 deliberately reopens this one (see the submission note below): it shows exactly three fixed package-manager commands (`check-plugin`: install allow-list in `scripts/directory-rules.mjs`, which fails any other install command).
+- No install steps read from cruma.io (or any page, server or command output) at runtime and then run (12-02), and no unpinned download-and-run of our own binaries (12-02, finding 2): no raw DMG, MSI or tarball in the skill; only Homebrew, the Microsoft Store (winget) and npm (`check-plugin`: "fetched text" rules and the download-and-run rule).
 - No local MCP server, and no text that adds one (`check-plugin`: `mcp add|list`, manifest `mcpServers`/`hooks` keys).
 - No reading the environment or credentials (`check-plugin`: `CLAUDECODE|printenv|$env:`).
 - Only md/json/png file types plus `LICENSE` from an unverified organization (`check-plugin`: file type rule).
 - A signed-in account behind every publish: share commands carry `--require-registered` (`check-plugin`: share command rule).
 - The name `cruma` is confusable with "crumb", hence the id `cruma-io` (no automatic rule).
 - No `privacyPolicyUrl` in the Claude manifests; give it in the submission form (`check-plugin`).
+
+#### Submission note for 0.22.0
+
+> cruma-io 0.22.0 lets the skill install the Cruma command-line agent when it
+> is missing, because a tunnel plugin that cannot install the one CLI it exists
+> for is of little use. The install path is three literal commands written in
+> SKILL.md, one per platform: `brew install --cask umbra-yurei/brew/cruma`
+> (macOS, Apple Silicon), `winget install --id 9NXKT3W34HVL --source msstore
+> --accept-package-agreements --accept-source-agreements` (Windows) and `npm
+> install --global cruma` (Linux, or anywhere with Node.js). Each runs only
+> after the skill has shown it and the user has said yes; on a no, a failure, an
+> Intel Mac or a missing `brew`/`npm` it points to https://cruma.io/#downloads.
+> Verification is the package managers' own: Homebrew's cask checksum, the
+> Microsoft Store, and npm's registry integrity. Addressing the earlier
+> findings: no `curl | bash`, no bundled installer or script, no raw DMG, MSI
+> or tarball download, and no install step read from a page or server at run
+> time. A lint (`scripts/check-plugin.mjs`) allow-lists exactly these three
+> commands and fails any other install command, script pipe or download-and-run.
+> This reopens the 11-28 finding ("For an install command, point the user to the
+> tool's own install instructions instead of showing it"). The precedent is
+> ngrok's listed plugin, github.com/ngrok/skills, `skills/ngrok-setup/SKILL.md`
+> section 3: "if `ngrok` is not installed, install it (`brew install ngrok`, or
+> the platform package)".
 
 ## The `cruma-local` plugin (bundled MCP server)
 

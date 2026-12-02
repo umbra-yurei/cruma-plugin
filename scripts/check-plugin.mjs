@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { claimFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, installCommandFailures } from "./directory-rules.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "plugins/cruma-io");
@@ -78,11 +78,14 @@ for (const required of ["--require-registered", "cruma auth status", "https://cr
   if (!directoryReadme.includes(required)) failures.push(`plugins/cruma-io/README.md must exist and name ${required}`);
 }
 if (/anonymous tunnels? (need|needs) no|time-limited|sign in later/i.test(directorySkill)) failures.push("cruma agent skill must not offer anonymous or time-limited tunnels");
-if (/hdiutil|ditto |codesign|spctl|curl -f|\.dmg/.test(directorySkill)) failures.push("cruma agent skill must not carry a download-and-install procedure");
-// The skill never installs Cruma, even on request: no install or package manager command, script pipe or `--create-tunnel` appears in the text.
-if (/brew (install|upgrade)|npm (install|update)|npx |winget (install|upgrade)|(curl|wget)[^\n]*\|\s*(ba)?sh|Invoke-WebRequest|--create-tunnel|tunnel create/.test(directorySkill)) failures.push("cruma agent skill must carry no install command, package manager command or tunnel-creating command; the skill never installs Cruma and points to Cruma's page");
+if (/ditto |codesign|spctl/.test(directorySkill)) failures.push("cruma agent skill must not carry a download-and-install procedure");
+// The skill installs Cruma only with the three literal package-manager commands, each after an explicit yes; any other install command, script pipe or download-and-run fails.
+failures.push(...installCommandFailures("cruma agent skill", directorySkill));
+for (const command of allowedInstallCommands) if (!directorySkill.includes(`\`${command}\``)) failures.push(`cruma agent skill must give the install command \`${command}\``);
+if (/--create-tunnel|tunnel create/.test(directorySkill)) failures.push("cruma agent skill must carry no tunnel-creating command");
+if (!/Shall I run this to install Cruma\?/.test(directorySkill) || !/Intel Mac/.test(directorySkill)) failures.push("cruma agent skill must ask before running an install command and say Intel Macs have no build");
 if (/session_context|\/cruma:(board|memory)|skills\/(board|memory)/.test(directorySkill)) failures.push("cruma agent skill must not contain cloud session, board, or memory instructions");
-// The directory refuses text that tells the agent to run what a server returns at run time, and any claim that the plugin installs Cruma.
+// The directory refuses text that tells the agent to run what a server returns at run time.
 failures.push(...claimFailures("cruma agent skill", directorySkill, { skill: true }));
 failures.push(...claimFailures("plugins/cruma-io/README.md", directoryReadme, { skill: false }));
 for (const file of [".claude-plugin/plugin.json", "plugin.json"]) failures.push(...claimFailures(`cruma ${file} description`, json(directory, file).description ?? "", { skill: false }));
