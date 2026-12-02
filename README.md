@@ -65,6 +65,23 @@ and the field is added once one is published. The plugin carries no hooks and no
 local MCP server; `node scripts/check-plugin.mjs` enforces both. The Codex
 `plugin.json` follows the Agent Plugins schema, which has no privacy field.
 
+#### Directory rules we learned
+
+Each refusal below came from the directory's review of a submission. The
+`check-plugin` rule that enforces it is named where one exists.
+
+- No `curl | bash` or other script pipe into a shell (`check-plugin`: install/script-pipe rule on the skill).
+- No bundled installer script, and no script, hook or launcher at all in `cruma-io` (`check-plugin`: "cruma ships only a skill").
+- No DMG download-and-install steps (`check-plugin`: `hdiutil|ditto|codesign|spctl|curl -f|.dmg`).
+- No `brew`, `npm` or `winget` command written in the skill; point to the tool's own install page instead (`check-plugin`: "no install command, package manager command").
+- No install steps read from cruma.io at runtime and then run, and no command run that a server, page or command output returns, even after a yes; the skill never installs Cruma, even when asked (`check-plugin`: "fetched text" rules and "installs Cruma" description/README rule).
+- No local MCP server, and no text that adds one (`check-plugin`: `mcp add|list`, manifest `mcpServers`/`hooks` keys).
+- No reading the environment or credentials (`check-plugin`: `CLAUDECODE|printenv|$env:`).
+- Only md/json/png file types plus `LICENSE` from an unverified organization (`check-plugin`: file type rule).
+- A signed-in account behind every publish: share commands carry `--require-registered` (`check-plugin`: share command rule).
+- The name `cruma` is confusable with "crumb", hence the id `cruma-io` (no automatic rule).
+- No `privacyPolicyUrl` in the Claude manifests; give it in the submission form (`check-plugin`).
+
 ## The `cruma-local` plugin (bundled MCP server)
 
 ```sh
@@ -153,8 +170,8 @@ ask for it; the skill lists your running agents and asks before switching to
 one.
 
 Ask to expose a local service, for example: “Expose my dev
-server on port 3000.” The skill checks for the agent, installs it without
-`sudo` when needed, asks for confirmation before making anything public, and
+server on port 3000.” The skill checks for the agent (and points you to
+https://cruma.io/#downloads when it is missing), asks for confirmation before making anything public, and
 reports the public URL.
 
 ### When Claude Code suggests the plugin
