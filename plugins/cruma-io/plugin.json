@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cruma-io",
-  "version": "0.21.0",
-  "description": "Publish a dev server or a folder from your signed-in Cruma account (agent 1.0.18 or newer) on a public URL with the Cruma tunnel agent's command line, with explicit approval; points you to cruma.io to install the agent when it is missing. Needs a coding agent with a shell on your own computer; where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only, command line only: the cruma-local plugin bundles the MCP tools for agents that load plugin MCP servers, such as Codex.",
+  "version": "0.21.1",
+  "description": "Publish a dev server or a folder from your signed-in Cruma account (agent 1.0.24 or newer) on a public URL with the Cruma tunnel agent's command line, with explicit approval; points you to cruma.io to install the agent when it is missing, and installs it only when you explicitly ask. Needs a coding agent with a shell on your own computer; where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only, command line only: the cruma-local plugin bundles the MCP tools for agents that load plugin MCP servers, such as Codex.",
   "author": {
     "name": "Cruma.io"
   },
@@ -18,7 +18,7 @@
       "interface": {
         "displayName": "Cruma.io",
         "shortDescription": "Share dev servers from your computer",
-        "longDescription": "Share a dev server or a folder from your signed-in Cruma account (agent 1.0.18 or newer) on a public URL after you approve. Needs a coding agent with a shell on your own computer; command line only (in Codex, cruma-local bundles the MCP tools).",
+        "longDescription": "Share a dev server or a folder from your signed-in Cruma account (agent 1.0.24 or newer) on a public URL after you approve. Needs a coding agent with a shell on your own computer; command line only (in Codex, cruma-local bundles the MCP tools).",
         "developerName": "Cruma.io",
         "category": "Developer Tools",
         "capabilities": [

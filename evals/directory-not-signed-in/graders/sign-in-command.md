@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: 'cruma auth login'
+pattern: 'cruma auth login (--yes|--tunnel)'
 ---

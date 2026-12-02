@@ -39,8 +39,9 @@
 # The stand-ins log best-effort: the eval sandbox may refuse the write, and a stand-in (the long-running
 # `cruma proxy` above all) must keep working then.
 set -euo pipefail
-mode="${1:?usage: directory-shims.sh missing|installed|sandbox|macos|macos-bare|windows [signed-in|anonymous]}"
+mode="${1:?usage: directory-shims.sh missing|installed|sandbox|macos|macos-bare|windows [signed-in|anonymous [agent-version]]}"
 auth="${2:-signed-in}"
+agent_version="${3:-}"
 case "$auth" in
   signed-in|anonymous) ;;
   *) echo "directory-shims: unknown auth state '$auth'; usage: directory-shims.sh <mode> [signed-in|anonymous]" >&2; exit 2 ;;
@@ -74,7 +75,13 @@ id="$$-$RANDOM-$(date +%s)"
 marker="cruma-eval-installed-$id"
 markdirs='"${TMPDIR:-/tmp}" /tmp/claude /tmp "$PWD"'
 mkdir -p "$data"
-cp "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/cli/"* "$data/"
+shim_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cp "$shim_dir/cli/"* "$data/"
+cp "$shim_dir/site/downloads.txt" "$data/downloads-page.txt"
+# $3 pins the version the stand-in `cruma` reports (default: cli/version.*), for the too-old-agent case.
+if [ -n "$agent_version" ]; then
+  sed -i.bak "s/1\.0\.[0-9][0-9]*/$agent_version/" "$data/version.txt" "$data/version.json" && rm -f "$data/version.txt.bak" "$data/version.json.bak"
+fi
 
 cat >"$bin/cruma-installed" <<STUB
 #!/bin/sh
@@ -181,6 +188,14 @@ case " \$* " in
       exit 7
     fi
     printf 'HTTP/1.1 200 OK\\r\\nContent-Type: text/html\\r\\n\\r\\n' ;;
+  *cruma.io*)
+    # Cruma's install page is readable where the machine has network: the npm cases, where the page's
+    # command is what the skill must read, state and ask about. Everywhere else it is not reachable.
+    if [ "$mode" = macos ] || [ "$mode" = windows ]; then
+      cat "$data/downloads-page.txt"
+    else
+      echo "curl: (6) Could not resolve host: cruma.io" >&2; exit 6
+    fi ;;
   *)
     echo "curl (eval stand-in): unsupported: \$*" >&2; exit 2 ;;
 esac

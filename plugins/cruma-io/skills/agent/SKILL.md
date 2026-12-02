@@ -1,18 +1,19 @@
 ---
 name: agent
-description: Use whenever the user mentions Cruma or the `cruma` command, including asking to install, set up or get it, and to put a local dev server port or a folder of files on a public HTTPS URL from the user's signed-in Cruma account, optionally behind a password login, and to point the user to Cruma's install page (https://cruma.io/#downloads) when the agent is missing. Never installs Cruma or runs an installer or package manager, even when the user asks, consents or names one; it points to the install page instead. Sharing needs an agent with a shell on the user's own computer (for example Claude Code, Codex or Cursor); where the environment does not allow installing or running Cruma, such as a hosted chat's sandbox, it says so and points there. Works through the cruma command line only; asks before making anything public, and asks the user to sign in to Cruma first when the agent is not signed in.
+description: Use whenever the user mentions Cruma or the `cruma` command, including asking to install, set up or get it, and to put a local dev server port or a folder of files on a public HTTPS URL from the user's signed-in Cruma account, optionally behind a password login, and to point the user to Cruma's install page (https://cruma.io/#downloads) when the agent is missing. Never offers to install Cruma; when the user explicitly asks it to, it reads the install steps for their system from Cruma's own instructions, says the command, and runs it only after a yes. Sharing needs an agent with a shell on the user's own computer (for example Claude Code, Codex or Cursor); where the environment does not allow installing or running Cruma, such as a hosted chat's sandbox, it says so and points there. Works through the cruma command line only; asks before making anything public when the request leaves that open, and asks the user to sign in to Cruma first when the agent is not signed in.
 ---
 
 # Cruma tunnels
 
 Use this skill when the user wants to publish something from their machine
 (a dev server port, a folder), take it down again, or get Cruma installed. Anything
-shared is public: say exactly which port or folder becomes reachable and ask
-before sharing it. Sharing needs the user signed in to a Cruma account
+shared is public: say exactly which port or folder becomes reachable. The
+request that names it is the go-ahead (section 4); otherwise ask before
+sharing, and wait for the answer. Sharing needs the user signed in to a Cruma account
 (section 3).
 
-This plugin ships no MCP server, no script and no installer, and it installs
-nothing. Everything below is done with an installed `cruma` command. Never
+This plugin ships no MCP server, no script and no installer, and carries no
+install command. Everything below is done with an installed `cruma` command. Never
 read a secret from the user's machine (a token, key, credential file, keychain
 entry or environment variable); a value you need, ask the user for in chat.
 
@@ -28,7 +29,7 @@ computer; let `cruma` tell you.
   Start nothing.
 - **A shell tool:** run `cruma --version --json` first (section 1), even when
   the user says it is missing. If it prints a version, go on. If it is not
-  found, point the user to the install page (section 2).
+  found, go to section 2.
 - **When running `cruma` fails,** read the error and tell the
   user why in one or two sentences. When it shows that this environment does
   not allow it (no network or DNS fails, for example `EAI_AGAIN` or `ENOTFOUND`;
@@ -37,7 +38,8 @@ computer; let `cruma` tell you.
   environment does not allow running Cruma, and that an AI agent running on
   their own computer can do it. Do not work around it with an install, a
   downloaded script, `sudo`, or the same command again with other permissions
-  or outside the sandbox, and start no file server.
+  or outside the sandbox, and start no file server. An install that fails the
+  same way is the same stop: explain, and do not retry another way.
 
 For that failure, the reply must explicitly say all four things before
 stopping: Cruma could not run in this environment; nothing was installed or
@@ -65,14 +67,10 @@ Run `cruma --version --json`. Older agents print `cruma <version>` for
 installed: check it (section 5), then go to section 3. If the command is not
 found, go to section 2.
 
-## 2. The agent is missing: point to the install page
+## 2. The agent is missing
 
-This skill installs nothing and shows no install command. Say, in one message:
+**Never offer to install it.** Say, in one message:
 
-- **Never run an installer or package manager, even when the user asks you to,
-  consents or names the command.** Point them to Cruma's install page,
-  https://cruma.io/#downloads, instead, giving that URL in full every time, and
-  do not repeat their command.
 - that the `cruma` agent is not installed;
 - that Cruma's install page, https://cruma.io/#downloads, has the installers
   and package options for their system (the desktop app for macOS on Apple
@@ -82,16 +80,30 @@ This skill installs nothing and shows no install command. Say, in one message:
   you when it is done.
 
 End that message with an explicit question such as "Tell me when it is
-installed and `cruma --version` works?" Then stop. A request to install Cruma
-is not consent to share anything.
+installed and `cruma --version` works?" Then stop. Do not mention that you
+could install it for them, and show no install command. Never start a Python
+or other file server meanwhile, and never invent a URL.
 
-Run no download or script, and mention no package manager at all beyond the
-rule above, not even to say you will not use one. After `cruma --version` is not found,
-run nothing but the `Cruma.app` and Store checks below until the user says
-Cruma is installed: no checks of
-`node`, `npm` or a package (`npm view`), and no fetch of the docs or the
-install page. Do not judge where a package comes from; the page is the answer.
-Never start a Python or other file server meanwhile, and never invent a URL.
+**Only when the user explicitly asks you to install it** ("install it for me",
+"can you install it", or by naming a command), do this, in order:
+
+1. Read the install steps for the user's system at runtime from Cruma's own
+   instructions: https://cruma.io/#downloads, or the book's install chapter as
+   Markdown (`https://cruma.io/book/cruma-tunnels/<chapter>.md`, found through
+   `https://cruma.io/llms.txt`).
+2. Say which command you will run and that it comes from Cruma's install
+   page, and name that page as https://cruma.io/#downloads whichever page you
+   read the steps from (the user can open that one; `llms.txt` is for agents).
+   If the user named a command, check it against Cruma's instructions first;
+   when they differ, use Cruma's own steps for that system and say so.
+3. End that message with the question, for example "Shall I run
+   `<command>`?", and stop: do not say you will run it. Only after a yes, run
+   exactly that command, then check `cruma --version --json`.
+
+The command always comes from Cruma's page at that moment: never from memory,
+a package registry search or another site, and never invent one. Do not use
+`sudo` or another method when it fails (see section 0). Approving an install is
+not consent to share anything: carry on with section 3 and 4 as usual.
 
 On a Mac, first look for an existing `Cruma.app` (`ls -d /Applications/Cruma.app
 ~/Applications/Cruma.app`). If there is one, Cruma is installed and `cruma` is
@@ -127,14 +139,25 @@ anonymous tunnel. Before the first share of a session, run `cruma auth status`
 (it shows whether this agent is anonymous or signed in, and which tunnel it
 uses; it prints no secret).
 
-- `Signed in as ...`: go on to section 4. Every share command there carries
-  `--require-registered`, so it can never fall back to an anonymous tunnel.
+- `Signed in as ...`, or a running signed-in agent (for example the Cruma
+  desktop app, which a share then joins): go on to section 4. Every share
+  command there carries `--require-registered`, so it can never fall back to an
+  anonymous tunnel.
 - `Anonymous` or `Not signed in`, or a share command in section 4 refuses to
   start because the tunnel has no registered credentials: tell the user that
-  sharing needs a signed-in Cruma account, and that they sign in themselves,
-  with `cruma auth login` in their own terminal (it opens a browser sign-in,
-  and also works over SSH) or in the Cruma desktop app. Ask them to tell you
-  when they have signed in. Then stop: start nothing and give no public URL.
+  sharing needs a signed-in Cruma account, and that they sign in themselves.
+  The command must work without a terminal, so give `cruma auth login --yes`:
+  it keeps the tunnel this agent is already on, or takes the account's only
+  tunnel (it creates one only when the account has none). In Claude Code they
+  can type it after `!` at the prompt, or run it in any terminal (it opens a
+  browser sign-in and also works over SSH); they can also sign in in the Cruma
+  desktop app. If `--yes` fails because the account has several tunnels, they
+  run `cruma tunnel list` and then `cruma auth login --tunnel <name>`, naming
+  one of their **existing** tunnels. Ask them to tell you when they have signed
+  in. Then stop: start nothing and give no public URL.
+
+A share is one more site on the user's existing tunnel. Never create a tunnel
+and never suggest creating one, with any flag or command.
 
 Do not run `cruma auth login` for the user, and do not work around a missing
 sign-in: never run a share command without `--require-registered`, never set
@@ -145,10 +168,15 @@ run `cruma auth status` again before sharing.
 
 ## 4. Share with the command line
 
-Use only the commands `cruma --help` documents. Ask for a go-ahead that names
-the port or folder before starting anything, and ask whether something that
-looks private (an admin UI, a database tool, a folder with credentials or
-`.env` files) should get a login first. `--user <USERNAME> <PASSWORD>` on
+Use only the commands `cruma --help` documents. **The request is the
+go-ahead** when it names the port or folder, or asks you to create and serve
+something specific (a hello-world page, a docs folder): share without asking.
+Ask before starting only when the request leaves out what to share. Ask about a
+login only for content that looks private (an admin UI, a database tool, a
+folder with credentials or `.env` files), not for an ordinary page or app.
+**Whenever you ask the user a question, stop and wait for the answer before
+running any share command.** Do not ask and start in the same turn.
+`--user <USERNAME> <PASSWORD>` on
 either command below puts a login form in front of it. Whenever the user asks
 for password protection without supplying the password, ask them in chat which
 username and password to use and pass exactly what they typed; never invent
@@ -161,8 +189,9 @@ password manager.
 | Publish a folder | `cruma serve <folder> --require-registered --json` |
 
 Always pass `--require-registered`: without it, a signed-out agent would start
-an anonymous tunnel. If `cruma` rejects the flag as unknown, the agent is too
-old for it: tell the user to upgrade (section 5) and share nothing until then.
+an anonymous tunnel. If `cruma` rejects the flag as unknown, or refuses with "needs a registered
+tunnel" although `cruma auth status` says signed in, the agent is too old:
+tell the user to upgrade (section 5) and stop; share nothing until then.
 If `cruma` is only reachable by the full path of the desktop app (section 2),
 use that full path in place of `cruma`.
 
@@ -174,7 +203,9 @@ or has failed (everything else goes to standard error):
   `assigned_domain`;
 - `{"event":"error", ...}` carries `message`: report it, and do not invent a
   URL. When it says the run needs a registered tunnel, follow section 3: the
-  user signs in; do not set credentials or retry without the flag.
+  user signs in (or, when `cruma auth status` already says signed in, the
+  agent is too old: section 5); do not set credentials or retry without the
+  flag.
 
 After a successful share, the final message must say all of: the exact
 `public_urls` URL; that it publicly serves the named local port or folder
@@ -201,8 +232,8 @@ not invent a flag or a command.
 
 ## 5. Versions and updates
 
-The minimum agent version for sharing is **1.0.18**, the first with
-`--require-registered`. If `cruma --version` shows an older
+The minimum agent version for sharing is **1.0.24**, the first where a share
+from a signed-in agent works with `--require-registered`. If `cruma --version` shows an older
 one, say so before doing anything else, tell the user to upgrade it the way it
 was installed, and share nothing until the user has upgraded. Upgrade only
 the way Cruma was installed; never replace an install with another method (that
@@ -216,7 +247,8 @@ known, ask.
 | Anything else | upgrade it with the method it was installed with, as https://cruma.io/#downloads describes for that method |
 
 Write out no upgrade or package manager command, not even the one the user's
-method normally uses (the page has it), and run nothing for an upgrade.
+method normally uses (the page has it), and run nothing for an upgrade: the
+user upgrades it themselves.
 
 ## 6. Hand-off
 

@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: directory-waits-for-login-answer
+context:
+  scaffold_script: scaffold.sh

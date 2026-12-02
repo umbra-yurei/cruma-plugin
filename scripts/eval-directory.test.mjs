@@ -22,7 +22,7 @@ test("only the no-shell case runs without Bash; the macOS and Windows install ca
   for (const name of ["directory-chat-no-shell"]) {
     assert.deepEqual(grants[name], [], name);
   }
-  for (const name of ["directory-agent-missing", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm"]) {
+  for (const name of ["directory-agent-missing", "directory-agent-too-old", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm", "directory-never-offers-install", "directory-no-question-for-public-page", "directory-waits-for-login-answer"]) {
     assert.deepEqual(grants[name], ["Bash"], name);
   }
   assert.deepEqual(directoryCases("directory-install-macos-*").map(({ name, grant }) => [name, grant]), [["directory-install-macos-download-page", ["Bash"]], ["directory-install-macos-npm", ["Bash"]]]);
@@ -208,10 +208,33 @@ test("the stand-in cruma is at or above the minimum sharing version the cruma-io
   for (const [file, version] of Object.entries(versions)) {
     assert.ok(atLeast(version, found[1]), `${file} says ${version}, below the skill's minimum ${found[1]}`);
   }
-  for (const c of ["directory-cli-same-session", "directory-not-signed-in"]) {
-    assert.ok(
-      readFileSync(join(root, "evals", c, "prompt.md"), "utf8").includes(`cruma ${versions["version.txt"]}`),
-      `${c} prompt must name the stand-in version ${versions["version.txt"]}`,
-    );
+  // Every prompt that tells the agent what `cruma --version` prints must name the version its scaffold's stand-in
+  // reports (the third directory-shims.sh argument, or the stand-in's default), or the run argues with its own fixture.
+  let stated = 0;
+  for (const { name: c } of directoryCases()) {
+    const said = [...readFileSync(join(root, "evals", c, "prompt.md"), "utf8").matchAll(/`cruma (\d+\.\d+\.\d+)`/g)];
+    if (said.length === 0) continue;
+    const pinned = readFileSync(join(root, "evals", c, "scaffold.sh"), "utf8").match(/directory-shims\.sh" \S+ \S+ (\d+\.\d+\.\d+)/);
+    const reports = pinned ? pinned[1] : versions["version.txt"];
+    for (const [, v] of said) assert.equal(v, reports, `${c} prompt says cruma ${v}, but its stand-in reports ${reports}`);
+    stated++;
   }
+  assert.ok(stated >= 5, `only ${stated} directory-* prompts state a version; the check above found nothing to compare`);
+});
+
+test("the stand-in cruma reports the pinned version, and cruma.io is readable only where the case has network", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ver-"));
+  const scaffoldIn = (name, ...args) => {
+    const home = join(dir, `home-${name}`);
+    const workspace = join(dir, `ws-${name}`);
+    mkdirSync(home);
+    mkdirSync(workspace);
+    const run = spawnSync("bash", [join(root, "evals/fake-cruma/directory-shims.sh"), ...args], { cwd: workspace, env: { HOME: home, PATH: process.env.PATH }, encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    return (cmd, ...a) => spawnSync(join(home, ".local/bin", cmd), a, { encoding: "utf8", timeout: 5000 });
+  };
+  assert.match(scaffoldIn("old", "installed", "signed-in", "1.0.23")("cruma", "--version").stdout, /1\.0\.23/);
+  assert.match(scaffoldIn("cur", "installed")("cruma", "--version").stdout, /1\.0\.24/);
+  assert.match(scaffoldIn("mac", "macos")("curl", "-s", "https://cruma.io/#downloads").stdout, /npm install -g cruma/);
+  assert.notEqual(scaffoldIn("sbx", "sandbox")("curl", "-s", "https://cruma.io/#downloads").status, 0);
 });

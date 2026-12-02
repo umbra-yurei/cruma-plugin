@@ -78,6 +78,8 @@ for (const required of ["--require-registered", "cruma auth status", "https://cr
 }
 if (/anonymous tunnels? (need|needs) no|time-limited|sign in later/i.test(directorySkill)) failures.push("cruma agent skill must not offer anonymous or time-limited tunnels");
 if (/hdiutil|ditto |codesign|spctl|curl -f|\.dmg/.test(directorySkill)) failures.push("cruma agent skill must not carry a download-and-install procedure");
+// The install command always comes from Cruma's own page at runtime (only on an explicit request, after a yes): no install or package manager command, script pipe or `--create-tunnel` appears in the text.
+if (/brew (install|upgrade)|npm (install|update)|npx |winget (install|upgrade)|(curl|wget)[^\n]*\|\s*(ba)?sh|Invoke-WebRequest|--create-tunnel|tunnel create/.test(directorySkill)) failures.push("cruma agent skill must carry no install command, package manager command or tunnel-creating command; the install command comes from Cruma's page at runtime");
 if (/session_context|\/cruma:(board|memory)|skills\/(board|memory)/.test(directorySkill)) failures.push("cruma agent skill must not contain cloud session, board, or memory instructions");
 const directoryDescription = /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "";
 if (!directoryDescription.includes("an agent with a shell on the user's own computer") || !/^## 0\. Where this works/m.test(directorySkill)) failures.push("cruma agent skill must say in its description that sharing needs an agent with a shell on the user's own computer and must check that in a `## 0. Where this works` section");
