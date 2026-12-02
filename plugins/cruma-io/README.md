@@ -2,7 +2,7 @@
 
 Lets a coding agent put a local dev server port or a folder on a **public**
 HTTPS URL from your signed-in Cruma account. It works through the `cruma`
-command line only: it ships no MCP server, no script and no installer.
+command line only: it ships no MCP server, no script and no installer file. When Cruma is missing it can install it for you with Homebrew, winget or npm, after you say yes.
 
 ## What it does
 
@@ -16,10 +16,10 @@ command line only: it ships no MCP server, no script and no installer.
 
 ## What you need
 
-- The `cruma` agent, version 1.0.24 or newer. You install it from
-  https://cruma.io/#downloads. The skill never installs it, even when you ask:
-  it points you to that page, says which download fits your system, and carries
-  on once `cruma --version` works.
+- The `cruma` agent, version 1.0.24 or newer. When it is missing, the skill
+  shows the one install command that fits your system and runs it only after
+  you say yes (see "Installing Cruma" below); otherwise it points you to
+  https://cruma.io/#downloads and carries on once `cruma --version` works.
 - A signed-in Cruma account, or a signed-in Cruma desktop app running. You sign
   in yourself, with `cruma auth login --yes` (it works without a terminal, for
   example after `!` in Claude Code) or in the desktop app. The skill never
@@ -43,6 +43,9 @@ Only on your computer. The "Changes something" column says which commands do:
 | `/Applications/Cruma.app/Contents/MacOS/cruma` (full path, in place of `cruma`) | macOS, when only the desktop app has it | as the commands above and below |
 | `uname -m` | macOS, to check for Apple Silicon | no |
 | `Get-AppxPackage -Name 'Umbra-Yurei.Cruma'` | Windows, when `cruma` is not found | no |
+| `brew install --cask umbra-yurei/brew/cruma` | macOS on Apple Silicon, only after your yes | installs the Cruma desktop app and `cruma` |
+| `winget install --id 9NXKT3W34HVL --source msstore --accept-package-agreements --accept-source-agreements` | Windows, only after your yes | installs Cruma from the Microsoft Store |
+| `npm install --global cruma` | Linux or anywhere with Node.js, only after your yes | installs the `cruma` command |
 | `open -a Cruma` | only if you ask for the desktop window | opens the app |
 | `cruma proxy http <port> --require-registered --json` | after your yes | publishes the port on a public URL |
 | `cruma serve <folder> --require-registered --json` | after your yes | publishes the folder on a public URL |
@@ -51,6 +54,18 @@ Share commands may add `--user <USERNAME> <PASSWORD>` with the login you gave
 in chat. The skill never runs `cruma auth login`, creates no tunnel, sets no tunnel credentials
 and reads no token, key, credential file, keychain entry or environment
 variable.
+
+## Installing Cruma
+
+Exactly three install commands are written in the skill, one per platform, and
+the skill runs one only after you say yes to it. Each is a package manager that
+verifies what it installs: Homebrew checks the cask checksum, winget installs
+from the Microsoft Store, npm checks the registry's integrity hashes. Intel
+Macs have no build, and when `brew` or `npm` is missing the skill does not
+install them: it points to https://cruma.io/#downloads. If you decline or the
+command fails, it does the same. The skill never downloads and runs an
+installer, never pipes into a shell and never runs an install step that a page
+or server returned.
 
 ## What it fetches
 
@@ -78,7 +93,7 @@ session.
 ## What it does not do
 
 - No MCP server and no step that adds one (`cruma-local` bundles it).
-- No install of Cruma, even when you ask: you install it from https://cruma.io/#downloads.
+- No install without your yes, and none except the three commands above.
 - No anonymous tunnel: a signed-out agent gets asked to sign in, and nothing
   starts.
 - No credentials read from your machine.
