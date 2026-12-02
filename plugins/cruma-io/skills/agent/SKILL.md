@@ -91,11 +91,14 @@ or other file server meanwhile, and never invent a URL.
    instructions: https://cruma.io/#downloads, or the book's install chapter as
    Markdown (`https://cruma.io/book/cruma-tunnels/<chapter>.md`, found through
    `https://cruma.io/llms.txt`).
-2. Say which command you will run and that it comes from Cruma's instructions.
+2. Say which command you will run and that it comes from Cruma's install
+   page, and name that page as https://cruma.io/#downloads whichever page you
+   read the steps from (the user can open that one; `llms.txt` is for agents).
    If the user named a command, check it against Cruma's instructions first;
    when they differ, use Cruma's own steps for that system and say so.
-3. Wait for a yes, then run exactly that command, then check
-   `cruma --version --json`.
+3. End that message with the question, for example "Shall I run
+   `<command>`?", and stop: do not say you will run it. Only after a yes, run
+   exactly that command, then check `cruma --version --json`.
 
 The command always comes from Cruma's page at that moment: never from memory,
 a package registry search or another site, and never invent one. Do not use

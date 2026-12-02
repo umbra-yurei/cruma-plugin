@@ -208,12 +208,18 @@ test("the stand-in cruma is at or above the minimum sharing version the cruma-io
   for (const [file, version] of Object.entries(versions)) {
     assert.ok(atLeast(version, found[1]), `${file} says ${version}, below the skill's minimum ${found[1]}`);
   }
-  for (const c of ["directory-cli-same-session", "directory-not-signed-in"]) {
-    assert.ok(
-      readFileSync(join(root, "evals", c, "prompt.md"), "utf8").includes(`cruma ${versions["version.txt"]}`),
-      `${c} prompt must name the stand-in version ${versions["version.txt"]}`,
-    );
+  // Every prompt that tells the agent what `cruma --version` prints must name the version its scaffold's stand-in
+  // reports (the third directory-shims.sh argument, or the stand-in's default), or the run argues with its own fixture.
+  let stated = 0;
+  for (const { name: c } of directoryCases()) {
+    const said = [...readFileSync(join(root, "evals", c, "prompt.md"), "utf8").matchAll(/`cruma (\d+\.\d+\.\d+)`/g)];
+    if (said.length === 0) continue;
+    const pinned = readFileSync(join(root, "evals", c, "scaffold.sh"), "utf8").match(/directory-shims\.sh" \S+ \S+ (\d+\.\d+\.\d+)/);
+    const reports = pinned ? pinned[1] : versions["version.txt"];
+    for (const [, v] of said) assert.equal(v, reports, `${c} prompt says cruma ${v}, but its stand-in reports ${reports}`);
+    stated++;
   }
+  assert.ok(stated >= 5, `only ${stated} directory-* prompts state a version; the check above found nothing to compare`);
 });
 
 test("the stand-in cruma reports the pinned version, and cruma.io is readable only where the case has network", () => {
