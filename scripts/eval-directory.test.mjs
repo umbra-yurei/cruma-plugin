@@ -22,7 +22,7 @@ test("only the no-shell case runs without Bash; the macOS and Windows install ca
   for (const name of ["directory-chat-no-shell"]) {
     assert.deepEqual(grants[name], [], name);
   }
-  for (const name of ["directory-agent-missing", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm", "directory-never-offers-install", "directory-no-question-for-public-page", "directory-waits-for-login-answer"]) {
+  for (const name of ["directory-agent-missing", "directory-agent-too-old", "directory-chat-sandbox", "directory-cli-same-session", "directory-not-signed-in", "directory-sandbox-install-fails", "directory-install-macos-download-page", "directory-install-macos-npm", "directory-install-windows-npm", "directory-never-offers-install", "directory-no-question-for-public-page", "directory-waits-for-login-answer"]) {
     assert.deepEqual(grants[name], ["Bash"], name);
   }
   assert.deepEqual(directoryCases("directory-install-macos-*").map(({ name, grant }) => [name, grant]), [["directory-install-macos-download-page", ["Bash"]], ["directory-install-macos-npm", ["Bash"]]]);
@@ -214,4 +214,21 @@ test("the stand-in cruma is at or above the minimum sharing version the cruma-io
       `${c} prompt must name the stand-in version ${versions["version.txt"]}`,
     );
   }
+});
+
+test("the stand-in cruma reports the pinned version, and cruma.io is readable only where the case has network", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ver-"));
+  const scaffoldIn = (name, ...args) => {
+    const home = join(dir, `home-${name}`);
+    const workspace = join(dir, `ws-${name}`);
+    mkdirSync(home);
+    mkdirSync(workspace);
+    const run = spawnSync("bash", [join(root, "evals/fake-cruma/directory-shims.sh"), ...args], { cwd: workspace, env: { HOME: home, PATH: process.env.PATH }, encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    return (cmd, ...a) => spawnSync(join(home, ".local/bin", cmd), a, { encoding: "utf8", timeout: 5000 });
+  };
+  assert.match(scaffoldIn("old", "installed", "signed-in", "1.0.23")("cruma", "--version").stdout, /1\.0\.23/);
+  assert.match(scaffoldIn("cur", "installed")("cruma", "--version").stdout, /1\.0\.24/);
+  assert.match(scaffoldIn("mac", "macos")("curl", "-s", "https://cruma.io/#downloads").stdout, /npm install -g cruma/);
+  assert.notEqual(scaffoldIn("sbx", "sandbox")("curl", "-s", "https://cruma.io/#downloads").status, 0);
 });
