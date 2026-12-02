@@ -75,6 +75,7 @@ Each refusal below came from the directory's review of a submission. The
 - No DMG download-and-install steps (`check-plugin`: `hdiutil|ditto|codesign|spctl|curl -f|.dmg`).
 - 11-28 finding: "For an install command, point the user to the tool's own install instructions instead of showing it." Version 0.22.0 deliberately reopens this one (see the submission note below): it shows exactly three fixed package-manager commands (`check-plugin`: install allow-list in `scripts/directory-rules.mjs`, which fails any other install command).
 - No install steps read from cruma.io (or any page, server or command output) at runtime and then run (12-02), and no unpinned download-and-run of our own binaries (12-02, finding 2): no raw DMG, MSI or tarball in the skill; only Homebrew, the Microsoft Store (winget) and npm (`check-plugin`: "fetched text" rules and the download-and-run rule).
+- 12-02 finding on 0.22.0: "a safety or privacy claim that the tools contradict." Listing texts must not claim more safety than the skill does: no "ships no installer", "explicit approval" or "after you approve" while the skill installs and shares without asking, and one sign-in command (`cruma auth login --yes`) in every text (`check-plugin`: listing-claim rule, `listingClaimFailures` in `scripts/directory-rules.mjs`).
 - No local MCP server, and no text that adds one (`check-plugin`: `mcp add|list`, manifest `mcpServers`/`hooks` keys).
 - No reading the environment or credentials (`check-plugin`: `CLAUDECODE|printenv|$env:`).
 - Only md/json/png file types plus `LICENSE` from an unverified organization (`check-plugin`: file type rule).
@@ -82,8 +83,10 @@ Each refusal below came from the directory's review of a submission. The
 - The name `cruma` is confusable with "crumb", hence the id `cruma-io` (no automatic rule).
 - No `privacyPolicyUrl` in the Claude manifests; give it in the submission form (`check-plugin`).
 
-#### Submission note for 0.22.0
+#### Submission note for 0.22.1
 
+> The 0.22.0 listing was refused for a safety claim the skill contradicted ("ships no installer", "with explicit approval"). In 0.22.1 every listing text states the install, the public sharing without a second confirmation when the request names the port or folder, and the no-login default; the skill itself is unchanged from 0.22.0.
+>
 > cruma-io 0.22.0 lets the skill install the Cruma command-line agent when it
 > is missing, because a tunnel plugin that cannot install the one CLI it exists
 > for is of little use. The install path is three literal commands written in

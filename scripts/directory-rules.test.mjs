@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { allowedInstallCommands, claimFailures, installCommandFailures } from "./directory-rules.mjs";
+import { readFileSync } from "node:fs";
+import { allowedInstallCommands, claimFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
 
 const old = execFileSync("git", ["show", "3bb1b4a:plugins/cruma-io/skills/agent/SKILL.md"], { encoding: "utf8" });
 const section = old.slice(old.indexOf("**Only when the user explicitly asks you to install it**"), old.indexOf("On a Mac, first look"));
@@ -33,4 +34,15 @@ test("an unlisted install command fails", () => {
 });
 test("the 0.21.1 section still fails the fetched-text rules", () => {
   assert.ok(claimFailures("skill", section, { skill: true }).length >= 4);
+});
+
+test("0.22.0's Claude manifest description fails the listing-claim rule; the current texts pass", () => {
+  const skill = readFileSync("plugins/cruma-io/skills/agent/SKILL.md", "utf8");
+  const old = JSON.parse(execFileSync("git", ["show", "86a5fa3:plugins/cruma-io/.claude-plugin/plugin.json"], { encoding: "utf8" }));
+  const found = listingClaimFailures([{ name: "0.22.0 manifest", text: old.description }], skill);
+  assert.match(found.join("\n"), /ships no installer/);
+  const oldOpenAi = JSON.parse(execFileSync("git", ["show", "86a5fa3:plugins/cruma-io/plugin.json"], { encoding: "utf8" }));
+  assert.match(listingClaimFailures([{ name: "d", text: oldOpenAi.description }, { name: "l", text: oldOpenAi.extensions["com.openai"].interface.longDescription }], skill).join("\n"), /explicit approval[\s\S]*after you approve/);
+  assert.equal(listingClaimFailures([{ name: "a", text: "sign in with `cruma auth login --yes`" }, { name: "b", text: "sign in with `cruma auth login`" }], skill).length, 1);
+  assert.deepEqual(listingClaimFailures([{ name: "a", text: "Sign in with `cruma auth login --yes`." }, { name: "b", text: "`cruma auth login --yes` yourself" }], skill), []);
 });
