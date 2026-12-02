@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cruma-io",
-  "version": "0.21.1",
-  "description": "Publish a dev server or a folder from your signed-in Cruma account (agent 1.0.24 or newer) on a public URL with the Cruma tunnel agent's command line, with explicit approval; points you to cruma.io to install the agent when it is missing, and installs it only when you explicitly ask. Needs a coding agent with a shell on your own computer; where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only, command line only: the cruma-local plugin bundles the MCP tools for agents that load plugin MCP servers, such as Codex.",
+  "version": "0.21.2",
+  "description": "Publish a dev server or a folder from your signed-in Cruma account (agent 1.0.24 or newer) on a public URL with the Cruma tunnel agent's command line, with explicit approval; points you to cruma.io to install the agent when it is missing, even when you ask it to install it (it never installs Cruma). Needs a coding agent with a shell on your own computer; where the environment does not allow running it, such as claude.ai chat's sandbox, it explains that. A skill only, command line only: the cruma-local plugin bundles the MCP tools for agents that load plugin MCP servers, such as Codex.",
   "author": {
     "name": "Cruma.io"
   },
