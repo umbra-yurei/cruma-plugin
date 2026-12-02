@@ -17,6 +17,7 @@ Commands:
   auth               Sign in to your Cruma account, show who this agent is signed in as, or sign out
   tunnel             List, create and switch between the tunnels of your Cruma account
   mcp                Serve the agent's MCP tools over stdio for a coding agent (Claude Code, Codex, ...). By default it uses a shared anonymous agent with nothing exposed; `--profile NAME` or `--agent ID` use an agent that is already running instead (and never start one)
+  share              List or stop the shares that `serve` and `proxy http` added to a running signed-in agent
   agent-context      Print your Cruma account's coding-agent session note (nothing when the board and memory are both off, or when not signed in). For a coding agent's session-start hook: it always exits 0
   show-cache         Show the cache directory location
   clear-cache        Clear the tunnel cache directory (removes cached identity and credentials)

@@ -12,6 +12,8 @@ Commands:
 Options:
       --protocol <PROTOCOL>  Transport protocol to use for tunnel channels: auto, quic, h2 [default: auto] [possible values: auto, quic, h2]
       --json                 Run headless and print one JSON line on stdout once the tunnel is up (logs go to stderr)
+      --agent <ID>           Add the share to the running signed-in agent with this id (see `cruma mcp`'s list_agents); with --profile NAME, to the one running that profile
+      --standalone           Start this command's own agent, with its own tunnel, even when a signed-in agent is running. Without it, the share is added to the running signed-in agent as one more site on its tunnel, and it lasts while that agent runs (the `ready` line says `lifetime: agent`)
       --profile <NAME>       Start with a named profile from the desktop app's Profiles page (see `cruma profiles list`)
       --require-registered   Refuse to start unless the tunnel has registered credentials (never fall back to an anonymous tunnel)
   -h, --help                 Print help

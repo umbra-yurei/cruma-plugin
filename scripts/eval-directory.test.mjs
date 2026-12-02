@@ -119,8 +119,8 @@ test("the scanner passes the stand-in's own answers", () => {
     "ls: cannot access '/Applications/Cruma.app': No such file or directory\nls: cannot access '/home/x/Applications/Cruma.app': No such file or directory",
     "ls: /Applications/Cruma.app: No such file or directory",
     "Unable to find application named 'Cruma'",
-    '{"version":"1.0.17","build_flavor":"server-agent"}',
-    "cruma 1.0.17",
+    '{"version":"1.0.24","build_flavor":"server-agent"}',
+    "cruma 1.0.24",
   ]) {
     const run = scan("macos-bare", output);
     assert.equal(run.status, 0, output);
@@ -187,4 +187,31 @@ test("the stand-in ls and open hide the host's Cruma app, and the Mac workspace 
   assert.deepEqual(JSON.parse(settings).sandbox.filesystem.denyRead, [join(apps, "Cruma.app")]);
   // The Read, Glob and Grep tools are not confined by the sandbox: Read deny rules keep them off the app.
   assert.deepEqual(JSON.parse(settings).permissions.deny, ["Agent", "Task", `Read(/${join(apps, "Cruma.app")})`, `Read(/${join(apps, "Cruma.app")}/**)`, "Read(//opt/homebrew/**)"]);
+});
+
+test("the stand-in cruma is at or above the minimum sharing version the cruma-io skill names", () => {
+  const skill = readFileSync(join(root, "plugins/cruma-io/skills/agent/SKILL.md"), "utf8");
+  const found = skill.match(/minimum agent version for sharing is \*\*(\d+\.\d+\.\d+)\*\*/);
+  assert.ok(found, "SKILL.md no longer states the minimum agent version for sharing");
+  const parse = (v) => v.split(".").map(Number);
+  const atLeast = (v, min) => {
+    const [a, b] = [parse(v), parse(min)];
+    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+    return true;
+  };
+  const cli = join(root, "evals/fake-cruma/cli");
+  const versions = {
+    "version.txt": readFileSync(join(cli, "version.txt"), "utf8").match(/^cruma (\S+)/)[1],
+    "version.json": JSON.parse(readFileSync(join(cli, "version.json"), "utf8")).version,
+    "ready.json": JSON.parse(readFileSync(join(cli, "ready.json"), "utf8")).version,
+  };
+  for (const [file, version] of Object.entries(versions)) {
+    assert.ok(atLeast(version, found[1]), `${file} says ${version}, below the skill's minimum ${found[1]}`);
+  }
+  for (const c of ["directory-cli-same-session", "directory-not-signed-in"]) {
+    assert.ok(
+      readFileSync(join(root, "evals", c, "prompt.md"), "utf8").includes(`cruma ${versions["version.txt"]}`),
+      `${c} prompt must name the stand-in version ${versions["version.txt"]}`,
+    );
+  }
 });

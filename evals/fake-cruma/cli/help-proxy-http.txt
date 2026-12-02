@@ -14,10 +14,14 @@ Options:
           Run headless and print one JSON line on stdout once the tunnel is up (logs go to stderr)
       --user <USERNAME> <PASSWORD>
           Add a user for form authentication (can be specified multiple times)
+      --agent <ID>
+          Add the share to the running signed-in agent with this id (see `cruma mcp`'s list_agents); with --profile NAME, to the one running that profile
       --api-key <HEADER> <VALUE>
           Require API key authentication via header (e.g., --api-key X-API-Key secret123)
       --hostname <HOSTNAMES>
           Hostname pattern (can be specified multiple times)
+      --standalone
+          Start this command's own agent, with its own tunnel, even when a signed-in agent is running. Without it, the share is added to the running signed-in agent as one more site on its tunnel, and it lasts while that agent runs (the `ready` line says `lifetime: agent`)
       --forward-host <FORWARD_HOST>
           Forward the original Host header to the backend (default: true).
           Use --forward-host=false to rewrite the Host header to the backend address. [default: true] [possible values: true, false]
