@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedInstallCommands, claimFailures, installCommandFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "plugins/cruma-io");
@@ -90,6 +90,20 @@ failures.push(...claimFailures("cruma agent skill", directorySkill, { skill: tru
 failures.push(...claimFailures("plugins/cruma-io/README.md", directoryReadme, { skill: false }));
 for (const file of [".claude-plugin/plugin.json", "plugin.json"]) failures.push(...claimFailures(`cruma ${file} description`, json(directory, file).description ?? "", { skill: false }));
 failures.push(...claimFailures("cruma agent skill description", /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "", { skill: false }));
+{
+  const marketplaceEntry = json(root, ".claude-plugin/marketplace.json").plugins.find((plugin) => plugin.name === "cruma-io");
+  const manifest = json(directory, "plugin.json");
+  const openai = manifest.extensions?.["com.openai"]?.interface ?? {};
+  failures.push(...listingClaimFailures([
+    { name: "cruma-io .claude-plugin/plugin.json description", text: json(directory, ".claude-plugin/plugin.json").description ?? "" },
+    { name: "cruma-io plugin.json description", text: manifest.description ?? "" },
+    { name: "cruma-io plugin.json shortDescription", text: openai.shortDescription ?? "" },
+    { name: "cruma-io plugin.json longDescription", text: openai.longDescription ?? "" },
+    { name: "marketplace cruma-io description", text: marketplaceEntry?.description ?? "" },
+    { name: "cruma agent skill description", text: /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "" },
+    { name: "plugins/cruma-io/README.md", text: directoryReadme },
+  ], directorySkill));
+}
 const directoryDescription = /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "";
 if (!directoryDescription.includes("an agent with a shell on the user's own computer") || !/^## 0\. Where this works/m.test(directorySkill)) failures.push("cruma agent skill must say in its description that sharing needs an agent with a shell on the user's own computer and must check that in a `## 0. Where this works` section");
 if (/CLAUDECODE|printenv|\$env:/.test(directorySkill)) failures.push("cruma agent skill must not read environment variables (no `CLAUDECODE`, `printenv` or `$env:`)");

@@ -2,17 +2,20 @@
 
 Lets a coding agent put a local dev server port or a folder on a **public**
 HTTPS URL from your signed-in Cruma account. It works through the `cruma`
-command line only: it ships no MCP server, no script and no installer file. When Cruma is missing it can install it for you with Homebrew, winget or npm, after you say yes.
+command line only: it ships no MCP server and no script, and it connects no MCP server, runs no command fetched from a page or server, and reads no secrets. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo.
 
 ## What it does
 
-- Publishes a local port or a folder on a public HTTPS URL. A share is
-  reachable by anyone with the URL.
-- Names exactly which port or folder becomes reachable. Your request that
-  names it is the go-ahead; when it leaves that open, the skill asks first and
-  waits for your answer before sharing anything.
-- Offers a username/password login in front of content that looks private
-  (`--user`).
+- Makes things public: it puts a local port or a folder on a public internet
+  HTTPS URL, reachable by anyone with the URL.
+- Names exactly which port or folder becomes reachable. A request that names
+  it counts as the go-ahead, with no separate confirmation; when the request is
+  unclear, the skill asks first and waits for your answer before sharing.
+- The share has no login unless you ask for one. It offers a username/password
+  login (`--user`) for content that looks private.
+- Uses your signed-in Cruma account. You sign in yourself with
+  `cruma auth login --yes`; the skill never runs sign-in for you or reads
+  credentials.
 
 ## What you need
 
@@ -51,7 +54,7 @@ Only on your computer. The "Changes something" column says which commands do:
 | `cruma serve <folder> --require-registered --json` | after your yes | publishes the folder on a public URL |
 
 Share commands may add `--user <USERNAME> <PASSWORD>` with the login you gave
-in chat. The skill never runs `cruma auth login`, creates no tunnel, sets no tunnel credentials
+in chat. The skill never runs sign-in for you, creates no tunnel, sets no tunnel credentials
 and reads no token, key, credential file, keychain entry or environment
 variable.
 

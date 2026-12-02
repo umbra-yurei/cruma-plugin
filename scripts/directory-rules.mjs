@@ -35,3 +35,23 @@ export function claimFailures(name, text, { skill }) {
   if (skill) for (const [rule, message] of fetchedTextRules) if (rule.test(text)) found.push(`${name} ${message}; text a server returns must never be run`);
   return found;
 }
+
+// A listing text must not claim more safety than the skill does: while the skill installs software and shares
+// without asking, "ships no installer", "explicit approval" and "after you approve" are false, and every listing
+// text must give the same sign-in command. `texts` is [{ name, text }]; `skill` is SKILL.md.
+const overclaims = /ships no installer|explicit approval|after you approve/i;
+export function listingClaimFailures(texts, skill) {
+  const found = [];
+  const installs = allowedInstallCommands.some((command) => skill.includes(command));
+  const sharesWithoutAsking = /share without asking/i.test(skill);
+  if (installs || sharesWithoutAsking) {
+    for (const { name, text } of texts) {
+      const claim = overclaims.exec(text);
+      if (claim) found.push(`${name} says "${claim[0]}", but the skill installs software and shares without asking when the request names the port or folder; listing texts must not claim more safety than the skill does`);
+    }
+  }
+  const logins = new Map();
+  for (const { name, text } of texts) for (const m of text.matchAll(/cruma auth login[^`\n.;,)]*/g)) logins.set(m[0].trim(), [...(logins.get(m[0].trim()) ?? []), name]);
+  if (logins.size > 1) found.push(`listing texts give different sign-in commands: ${[...logins].map(([command, names]) => `\`${command}\` in ${names.join(", ")}`).join("; ")}`);
+  return found;
+}
