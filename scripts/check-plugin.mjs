@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures, writeDisclosureFailures } from "./directory-rules.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "plugins/cruma-io");
@@ -104,6 +104,7 @@ failures.push(...claimFailures("cruma agent skill description", /^description: (
     { name: "plugins/cruma-io/README.md", text: directoryReadme },
   ];
   failures.push(...listingClaimFailures(listingTexts, directorySkill));
+  failures.push(...writeDisclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: (() => { const r = readFileSync(join(root, "README.md"), "utf8"); const s = r.indexOf("## The `cruma-io` plugin"); return r.slice(s, r.indexOf("### Submitting the `cruma-io` plugin", s)); })() }], directorySkill));
   // The root README's description of cruma-io is part of the listing too: its section up to the submission notes,
   // which quote refused claims on purpose.
   const rootReadme = readFileSync(join(root, "README.md"), "utf8");
