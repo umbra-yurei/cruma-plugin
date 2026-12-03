@@ -2,7 +2,7 @@
 
 Lets a coding agent put a local dev server port or a folder on a **public**
 HTTPS URL from your signed-in Cruma account. It works through the `cruma`
-command line only: it ships no MCP server and no script, and it connects no MCP server, runs no command fetched from a page or server, and reads no secrets. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo.
+command line only: it ships no MCP server and no script, connects no MCP server, runs only commands written in the skill (never one taken from a page, a server or command output), and reads no token, key, credential file, keychain entry or environment variable. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo. On Windows the install command accepts the Microsoft Store package and source agreements for you. For a password-protected share it asks you in chat for a username and password and passes them on the `cruma` command line, where other programs on your computer can see them; it stores neither.
 
 ## What it does
 
@@ -12,10 +12,12 @@ command line only: it ships no MCP server and no script, and it connects no MCP 
   it counts as the go-ahead, with no separate confirmation; when the request is
   unclear, the skill asks first and waits for your answer before sharing.
 - The share has no login unless you ask for one. It offers a username/password
-  login (`--user`) for content that looks private.
+  login (`--user`) for content that looks private. For a password-protected
+  share it asks you in chat for a username and password and passes them on the
+  `cruma` command line, where other programs on your computer can see them; it
+  stores neither.
 - Uses your signed-in Cruma account. You sign in yourself with
-  `cruma auth login --yes`; the skill never runs sign-in for you or reads
-  credentials.
+  `cruma auth login --yes`; the skill never runs sign-in for you.
 
 ## What you need
 
@@ -40,8 +42,6 @@ Only on your computer. The "Changes something" column says which commands do:
 | --- | --- | --- |
 | `cruma --version --json` | before anything else | no |
 | `cruma auth status` | before the first share | no |
-| `cruma --help` | before a share, to use only the commands it documents | no |
-| `cruma <command> --help` | when you ask for something beyond one share | no |
 | `ls -d /Applications/Cruma.app ~/Applications/Cruma.app` | macOS, when `cruma` is not on `PATH` | no |
 | `/Applications/Cruma.app/Contents/MacOS/cruma` (full path, in place of `cruma`) | macOS, when only the desktop app has it | as the commands above and below |
 | `uname -m` | macOS, to check for Apple Silicon | no |
@@ -54,14 +54,20 @@ Only on your computer. The "Changes something" column says which commands do:
 | `cruma serve <folder> --require-registered --json` | after your yes | publishes the folder on a public URL |
 
 Share commands may add `--user <USERNAME> <PASSWORD>` with the login you gave
-in chat. The skill never runs sign-in for you, creates no tunnel, sets no tunnel credentials
-and reads no token, key, credential file, keychain entry or environment
-variable.
+in chat; that puts the username and password on the `cruma` command line, where
+other programs on your computer can see them. The skill stores neither, never
+runs sign-in for you, creates no tunnel, sets no tunnel credentials and reads no
+token, key, credential file, keychain entry or environment variable. These are
+the only `cruma` commands it runs; the sign-in command and `cruma tunnel list`
+it only shows you to run yourself. For anything else it says the skill does
+not support it and points to https://cruma.io.
 
 ## Installing Cruma
 
 Exactly three install commands are written in the skill, one per platform, and
-the skill runs one only after you say yes to it. Each is a package manager that
+the skill runs one only after you say yes to it. On Windows the install command
+accepts the Microsoft Store package and source agreements for you
+(`--accept-package-agreements --accept-source-agreements`). Each is a package manager that
 verifies what it installs: Homebrew checks the cask checksum, winget installs
 from the Microsoft Store, npm checks the registry's integrity hashes. Intel
 Macs have no build, and when `brew` or `npm` is missing the skill does not
@@ -99,7 +105,8 @@ session.
 - No install without your yes, and none except the three commands above.
 - No anonymous tunnel: a signed-out agent gets asked to sign in, and nothing
   starts.
-- No credentials read from your machine.
+- No token, key, credential file, keychain entry or environment variable read
+  from your machine; the only login it handles is the one you type in chat.
 
 ## Links
 

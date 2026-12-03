@@ -2,8 +2,9 @@
 
 This marketplace has three plugins. All of them let a coding agent put a dev
 server port or a folder on a public Cruma URL. A tunnel makes the selected
-local service reachable by anyone, so the skills share something only after the
-user has confirmed it. The skill-only `cruma-io` plugin shares only from a
+local service reachable by anyone, so the skills say exactly what they share;
+`cruma-io` takes a request that names the port or folder as the go-ahead and
+asks first only when the request leaves it out. The skill-only `cruma-io` plugin shares only from a
 signed-in Cruma account; `cruma-local`'s tools can also use an anonymous tunnel.
 
 | Plugin | What it is | Who it is for |
@@ -48,7 +49,13 @@ its icon is `.claude-plugin/icon.png`.
 `plugins/cruma-io/README.md` is the one description of this plugin: what it
 runs, fetches, sends and stores, what it needs (agent 1.0.24 or newer, a
 signed-in Cruma account, an agent with a shell on your own computer) and what it
-does not do. Its skill is `plugins/cruma-io/skills/agent/SKILL.md`.
+does not do. Its skill is `plugins/cruma-io/skills/agent/SKILL.md`. In short:
+it runs only commands written in the skill and reads no token, key, credential
+file, keychain entry or environment variable. For a password-protected share it
+asks you in chat for a username and password and passes them on the `cruma`
+command line, where other programs on your computer can see them; it stores
+neither. On Windows the install command accepts the Microsoft Store package and
+source agreements for you.
 
 Codex and other skills-compatible agents can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and whose plugin bundles the MCP server:
 `npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-local`
@@ -76,15 +83,21 @@ Each refusal below came from the directory's review of a submission. The
 - 11-28 finding: "For an install command, point the user to the tool's own install instructions instead of showing it." Version 0.22.0 deliberately reopens this one (see the submission note below): it shows exactly three fixed package-manager commands (`check-plugin`: install allow-list in `scripts/directory-rules.mjs`, which fails any other install command).
 - No install steps read from cruma.io (or any page, server or command output) at runtime and then run (12-02), and no unpinned download-and-run of our own binaries (12-02, finding 2): no raw DMG, MSI or tarball in the skill; only Homebrew, the Microsoft Store (winget) and npm (`check-plugin`: "fetched text" rules and the download-and-run rule).
 - 12-02 finding on 0.22.0: "a safety or privacy claim that the tools contradict." Listing texts must not claim more safety than the skill does: no "ships no installer", "explicit approval" or "after you approve" while the skill installs and shares without asking, and one sign-in command (`cruma auth login --yes`) in every text (`check-plugin`: listing-claim rule, `listingClaimFailures` in `scripts/directory-rules.mjs`).
+- 12-03 finding on 0.22.1, again "a safety or privacy claim that the tools contradict", three times over (`check-plugin`: `disclosureFailures` in `scripts/directory-rules.mjs`, unit-tested against 0.22.1's texts in `scripts/directory-rules.test.mjs`):
+  - Password on the command line: no "reads no secrets" or "never reads credentials" while the skill passes `--user <USERNAME> <PASSWORD>`; every listing says the login goes on the `cruma` command line, where other programs can see it, and claims only that it reads no token, key, credential file, keychain entry or environment variable.
+  - Agreements accepted at install: a listing that describes the install says the winget command accepts the Microsoft Store package and source agreements for the user, while that line carries `--accept-*`.
+  - Commands from `--help`: no "runs only commands written in the skill" (or "runs no command fetched") while the skill says to use or read `cruma --help`; the skill lists every `cruma` command and flag it runs and sends anything else to https://cruma.io.
 - No local MCP server, and no text that adds one (`check-plugin`: `mcp add|list`, manifest `mcpServers`/`hooks` keys).
-- No reading the environment or credentials (`check-plugin`: `CLAUDECODE|printenv|$env:`).
+- No reading the environment, tokens, keys or credential files (`check-plugin`: `CLAUDECODE|printenv|$env:`).
 - Only md/json/png file types plus `LICENSE` from an unverified organization (`check-plugin`: file type rule).
 - A signed-in account behind every publish: share commands carry `--require-registered` (`check-plugin`: share command rule).
 - The name `cruma` is confusable with "crumb", hence the id `cruma-io` (no automatic rule).
 - No `privacyPolicyUrl` in the Claude manifests; give it in the submission form (`check-plugin`).
 
-#### Submission note for 0.22.1
+#### Submission note for 0.22.2
 
+> The 0.22.1 listing was refused for safety claims the skill contradicted. In 0.22.2 every listing text says that a password-protected share's username and password go on the `cruma` command line, where other programs on the computer can see them, and are stored nowhere; that the Windows install command accepts the Microsoft Store package and source agreements; and that the skill reads no token, key, credential file, keychain entry or environment variable ("reads no secrets" and "never reads credentials" are gone). The skill no longer reads `cruma --help` for commands: it lists every `cruma` command and flag it runs, so "runs only commands written in the skill" holds, and anything else it says it does not support and points to https://cruma.io.
+>
 > The 0.22.0 listing was refused for a safety claim the skill contradicted ("ships no installer", "with explicit approval"). In 0.22.1 every listing text states the install, the public sharing without a second confirmation when the request names the port or folder, and the no-login default; the skill itself is unchanged from 0.22.0.
 >
 > cruma-io 0.22.0 lets the skill install the Cruma command-line agent when it

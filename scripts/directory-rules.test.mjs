@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { allowedInstallCommands, claimFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
 
 const old = execFileSync("git", ["show", "3bb1b4a:plugins/cruma-io/skills/agent/SKILL.md"], { encoding: "utf8" });
 const section = old.slice(old.indexOf("**Only when the user explicitly asks you to install it**"), old.indexOf("On a Mac, first look"));
@@ -45,4 +45,58 @@ test("0.22.0's Claude manifest description fails the listing-claim rule; the cur
   assert.match(listingClaimFailures([{ name: "d", text: oldOpenAi.description }, { name: "l", text: oldOpenAi.extensions["com.openai"].interface.longDescription }], skill).join("\n"), /explicit approval[\s\S]*after you approve/);
   assert.equal(listingClaimFailures([{ name: "a", text: "sign in with `cruma auth login --yes`" }, { name: "b", text: "sign in with `cruma auth login`" }], skill).length, 1);
   assert.deepEqual(listingClaimFailures([{ name: "a", text: "Sign in with `cruma auth login --yes`." }, { name: "b", text: "`cruma auth login --yes` yourself" }], skill), []);
+});
+
+// 0.22.1 (155d867) was refused on 12-03 for three claims its skill contradicted.
+const at = (rev, file) => (rev ? execFileSync("git", ["show", `${rev}:${file}`], { encoding: "utf8" }) : readFileSync(file, "utf8"));
+const listingAt = (rev) => {
+  const manifest = JSON.parse(at(rev, "plugins/cruma-io/plugin.json"));
+  const skill = at(rev, "plugins/cruma-io/skills/agent/SKILL.md");
+  return {
+    skill,
+    texts: [
+      { name: "claude manifest", text: JSON.parse(at(rev, "plugins/cruma-io/.claude-plugin/plugin.json")).description },
+      { name: "codex manifest", text: manifest.description },
+      { name: "longDescription", text: manifest.extensions["com.openai"].interface.longDescription },
+      { name: "shortDescription", text: manifest.extensions["com.openai"].interface.shortDescription },
+      { name: "marketplace", text: JSON.parse(at(rev, ".claude-plugin/marketplace.json")).plugins.find((plugin) => plugin.name === "cruma-io").description },
+      { name: "skill description", text: /^description: (.*)$/m.exec(skill)[1] },
+      { name: "readme", text: at(rev, "plugins/cruma-io/README.md") },
+    ],
+  };
+};
+const v0221 = listingAt("155d867");
+
+test("0.22.1: \"reads no secrets\" / \"never ... reads credentials\" fail while the skill passes --user", () => {
+  const found = disclosureFailures(v0221.texts, v0221.skill).filter((line) => line.includes("`--user`"));
+  for (const name of ["claude manifest", "codex manifest", "longDescription", "marketplace", "skill description", "readme"]) assert.ok(found.some((line) => line.startsWith(`${name} says`)), name);
+  assert.match(found.join("\n"), /reads no secrets/);
+  assert.match(found.join("\n"), /never runs sign-in for you or reads credentials/);
+  // The same claim is fine when the skill passes no login on the command line.
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It reads no secrets." }], "Run `cruma serve <folder>`."), []);
+  // The narrowed claim passes.
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It reads no token, key, credential file, keychain entry or environment variable." }], v0221.skill).filter((line) => line.includes("`--user`")), []);
+});
+
+test("0.22.1: an install claim that omits the Store agreements fails while the winget line carries --accept-*", () => {
+  const found = disclosureFailures(v0221.texts, v0221.skill).filter((line) => line.includes("agreements"));
+  for (const name of ["claude manifest", "codex manifest", "longDescription", "marketplace", "skill description"]) assert.ok(found.some((line) => line.startsWith(name)), name);
+  assert.ok(!found.some((line) => line.startsWith("shortDescription")), "a text that does not describe the install is not held to it");
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It installs software. On Windows the install command accepts the Microsoft Store package and source agreements for you." }], v0221.skill).filter((line) => line.includes("agreements")), []);
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It installs software." }], "`npm install --global cruma`"), []);
+});
+
+test("0.22.1: a skill that runs commands from `cruma --help` fails while a text says it runs only commands written in it", () => {
+  const found = disclosureFailures(v0221.texts, v0221.skill).filter((line) => line.includes("--help"));
+  assert.ok(found.some((line) => line.startsWith("skill description says \"only commands written in the skill\"")));
+  assert.ok(found.some((line) => line.startsWith("the skill says")), "the skill's own preamble claim is checked too");
+  assert.match(found.join("\n"), /Use only the commands `cruma --help`/);
+  assert.ok(disclosureFailures([{ name: "x", text: "It runs only commands written in the skill." }], "For anything else, read\n`cruma --help` and `cruma <command> --help`.").length > 0);
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It runs only commands written in the skill." }], "Run only `cruma auth status`."), []);
+});
+
+test("the current listing texts and skill pass every disclosure rule", () => {
+  const current = listingAt(null);
+  assert.ok(current.skill.includes("--user") && current.skill.includes("--accept-package-agreements"));
+  assert.deepEqual(disclosureFailures(current.texts, current.skill), []);
 });
