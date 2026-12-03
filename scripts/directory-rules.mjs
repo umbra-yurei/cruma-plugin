@@ -55,3 +55,38 @@ export function listingClaimFailures(texts, skill) {
   if (logins.size > 1) found.push(`listing texts give different sign-in commands: ${[...logins].map(([command, names]) => `\`${command}\` in ${names.join(", ")}`).join("; ")}`);
   return found;
 }
+
+// 12-03 finding on 0.22.1: "a safety or privacy claim that the tools contradict." Three claims the skill's own
+// steps broke. `texts` is [{ name, text }] (the listing texts); `skill` is SKILL.md.
+// 1. While the skill passes a login on the command line (`--user <USERNAME> <PASSWORD>`), no text may say it reads
+//    no secrets or never reads credentials; it may say it reads no token, key, credential file, keychain entry or
+//    environment variable.
+const secretClaim = /reads? no secrets?|never (?:[\w-]+ ){0,6}reads? credentials|no credentials read/i;
+// 2. While the winget line accepts the Microsoft Store agreements, a text that claims the install must say so.
+const acceptsAgreements = /winget install[^`\n]*--accept-(?:package|source)-agreements/;
+const installClaim = /\binstalls? (?:software|Cruma)\b|\bwinget\b/i;
+// 3. While the skill takes commands from `cruma --help`, no text may claim it runs only commands written in it.
+const helpDerived = /\b(?:use|read|run)\b[^.\n]{0,40}\s`cruma (?:<command> )?--help`|`cruma (?:<command> )?--help`\s+documents/i;
+const writtenCommandsClaim = /only commands written in (?:the|this) skill|every command you run is written in this skill|runs? no command fetched/i;
+export function disclosureFailures(texts, skill) {
+  const found = [];
+  if (/--user\b/.test(skill)) {
+    for (const { name, text } of texts) {
+      const claim = secretClaim.exec(text);
+      if (claim) found.push(`${name} says "${claim[0]}", but the skill passes a username and password on the \`cruma\` command line (\`--user\`); say that instead, and claim only that it reads no token, key, credential file, keychain entry or environment variable`);
+    }
+  }
+  if (acceptsAgreements.test(skill)) {
+    for (const { name, text } of texts) {
+      if (installClaim.test(text) && !/agreements/i.test(text)) found.push(`${name} describes the install but not that the Windows (winget) command accepts the Microsoft Store package and source agreements for the user`);
+    }
+  }
+  const help = helpDerived.exec(skill);
+  if (help) {
+    for (const { name, text } of [...texts, { name: "the skill", text: skill }]) {
+      const claim = writtenCommandsClaim.exec(text);
+      if (claim) found.push(`${name} says "${claim[0]}", but the skill takes commands from \`cruma --help\` ("${help[0].replace(/\s+/g, " ")}"); list the commands in the skill instead`);
+    }
+  }
+  return found;
+}

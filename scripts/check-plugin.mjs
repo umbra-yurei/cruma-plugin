@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedInstallCommands, claimFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "plugins/cruma-io");
@@ -94,7 +94,7 @@ failures.push(...claimFailures("cruma agent skill description", /^description: (
   const marketplaceEntry = json(root, ".claude-plugin/marketplace.json").plugins.find((plugin) => plugin.name === "cruma-io");
   const manifest = json(directory, "plugin.json");
   const openai = manifest.extensions?.["com.openai"]?.interface ?? {};
-  failures.push(...listingClaimFailures([
+  const listingTexts = [
     { name: "cruma-io .claude-plugin/plugin.json description", text: json(directory, ".claude-plugin/plugin.json").description ?? "" },
     { name: "cruma-io plugin.json description", text: manifest.description ?? "" },
     { name: "cruma-io plugin.json shortDescription", text: openai.shortDescription ?? "" },
@@ -102,7 +102,16 @@ failures.push(...claimFailures("cruma agent skill description", /^description: (
     { name: "marketplace cruma-io description", text: marketplaceEntry?.description ?? "" },
     { name: "cruma agent skill description", text: /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "" },
     { name: "plugins/cruma-io/README.md", text: directoryReadme },
-  ], directorySkill));
+  ];
+  failures.push(...listingClaimFailures(listingTexts, directorySkill));
+  // The root README's description of cruma-io is part of the listing too: its section up to the submission notes,
+  // which quote refused claims on purpose.
+  const rootReadme = readFileSync(join(root, "README.md"), "utf8");
+  const sectionStart = rootReadme.indexOf("## The `cruma-io` plugin");
+  const sectionEnd = rootReadme.indexOf("### Submitting the `cruma-io` plugin", sectionStart);
+  const rootSection = sectionStart < 0 || sectionEnd < 0 ? "" : rootReadme.slice(sectionStart, sectionEnd);
+  if (!rootSection) failures.push("README.md must keep its `## The `cruma-io` plugin` section followed by `### Submitting the `cruma-io` plugin`");
+  failures.push(...disclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: rootSection }], directorySkill));
 }
 const directoryDescription = /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "";
 if (!directoryDescription.includes("an agent with a shell on the user's own computer") || !/^## 0\. Where this works/m.test(directorySkill)) failures.push("cruma agent skill must say in its description that sharing needs an agent with a shell on the user's own computer and must check that in a `## 0. Where this works` section");
