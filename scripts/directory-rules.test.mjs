@@ -127,3 +127,19 @@ test("a text claiming no stored credential is read or that nothing is stored fai
   const fixed = [{ name: "x", text: "The skill itself opens no token, key, credential file, keychain entry or environment variable, but the `cruma` commands use the stored sign-in." }];
   assert.deepEqual(disclosureFailures(fixed, skill), []);
 });
+
+test("'store it nowhere' and 'stores no password' fail without the session-history disclosure, in listing text and skill body", () => {
+  const skill = "Run `cruma auth status`.";
+  for (const text of ["and store it nowhere.", "It stores no password.", "it stores neither."]) {
+    assert.ok(disclosureFailures([{ name: "x", text }], skill).some((l) => /session history/.test(l)), text);
+    assert.ok(disclosureFailures([], `${skill} ${text}`).some((l) => l.startsWith("the skill says")), text);
+  }
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It stores no password; the agent may keep it in its session history." }], skill), []);
+});
+
+test("the 0.22.3 listing text fails the new rule", () => {
+  const old = JSON.parse(readFileSync(new URL("./fixtures/plugin-0.22.3.json", import.meta.url), "utf8"));
+  const found = disclosureFailures([{ name: "manifest", text: old.description }], "Run `cruma auth status`.");
+  assert.ok(found.some((l) => /stores neither/.test(l)));
+  assert.ok(found.some((l) => /stored on the computer/.test(l)));
+});
