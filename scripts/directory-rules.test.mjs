@@ -119,3 +119,27 @@ test("0.22.2: every listing text but the tagline fails the write-disclosure rule
   assert.ok(writeDisclosureFailures(current.texts, current.skill + "\nDelete the folder you created.").some((line) => /delete/i.test(line)));
   assert.deepEqual(writeDisclosureFailures(current.texts, current.skill), []);
 });
+
+test("a text claiming no stored credential is read or that nothing is stored fails while the skill runs cruma commands", () => {
+  const skill = "Run `cruma auth status`.";
+  const old = [{ name: "x", text: "It reads no token, key, credential file, keychain entry or environment variable; it stores neither." }];
+  assert.equal(disclosureFailures(old, skill).filter((line) => line.includes("stored on the computer")).length, 1);
+  const fixed = [{ name: "x", text: "The skill itself opens no token, key, credential file, keychain entry or environment variable, but the `cruma` commands use the stored sign-in." }];
+  assert.deepEqual(disclosureFailures(fixed, skill), []);
+});
+
+test("'store it nowhere' and 'stores no password' fail without the session-history disclosure, in listing text and skill body", () => {
+  const skill = "Run `cruma auth status`.";
+  for (const text of ["and store it nowhere.", "It stores no password.", "it stores neither."]) {
+    assert.ok(disclosureFailures([{ name: "x", text }], skill).some((l) => /session history/.test(l)), text);
+    assert.ok(disclosureFailures([], `${skill} ${text}`).some((l) => l.startsWith("the skill says")), text);
+  }
+  assert.deepEqual(disclosureFailures([{ name: "x", text: "It stores no password; the agent may keep it in its session history." }], skill), []);
+});
+
+test("the 0.22.3 listing text fails the new rule", () => {
+  const old = JSON.parse(readFileSync(new URL("./fixtures/plugin-0.22.3.json", import.meta.url), "utf8"));
+  const found = disclosureFailures([{ name: "manifest", text: old.description }], "Run `cruma auth status`.");
+  assert.ok(found.some((l) => /stores neither/.test(l)));
+  assert.ok(found.some((l) => /stored on the computer/.test(l)));
+});

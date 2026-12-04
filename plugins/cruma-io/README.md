@@ -2,7 +2,7 @@
 
 Lets a coding agent put a local dev server port or a folder on a **public**
 HTTPS URL from your signed-in Cruma account. It works through the `cruma`
-command line only: it ships no MCP server and no script, connects no MCP server, runs only commands written in the skill (never one taken from a page, a server or command output), and reads no token, key, credential file, keychain entry or environment variable. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo. On Windows the install command accepts the Microsoft Store package and source agreements for you. For a password-protected share it asks you in chat for a username and password and passes them on the `cruma` command line, where other programs on your computer can see them; it stores neither. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; and it stops a share by ending the `cruma proxy` or `cruma serve` process it started.
+command line only: it ships no MCP server and no script, connects no MCP server and runs only commands written in the skill (never one taken from a page, a server or command output); the skill itself opens no token, key, credential file, keychain entry or environment variable, but the `cruma` commands it runs use the Cruma sign-in stored on your computer (in the OS keychain, or in an owner-only file in the Cruma config folder where no keychain is reachable) to publish from your account. Besides `cruma`, the only commands it runs are `uname -m`, `ls -d`, `Get-AppxPackage` and `open -a Cruma`. Shared traffic passes through Cruma's servers to reach the public URL. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo (the installer itself may ask for your administrator password). On Windows the install command accepts the Microsoft Store package and source agreements for you. For a password-protected share it asks you in chat for a username and password and passes them on the `cruma` command line, where other programs on your computer can see them; the skill writes them to no file of its own, but they appear in the conversation and in the command the coding agent runs, which the agent may keep in its session history, so use a throwaway password. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; and it stops a share by ending the `cruma proxy` or `cruma serve` process it started.
 
 ## What it does
 
@@ -14,8 +14,8 @@ command line only: it ships no MCP server and no script, connects no MCP server,
 - The share has no login unless you ask for one. It offers a username/password
   login (`--user`) for content that looks private. For a password-protected
   share it asks you in chat for a username and password and passes them on the
-  `cruma` command line, where other programs on your computer can see them; it
-  stores neither.
+  `cruma` command line, where other programs on your computer can see them;
+  the skill writes them to no file of its own, but they appear in the conversation and in the command the coding agent runs, which the agent may keep in its session history, so use a throwaway password.
 - Changes things on your computer, in three ways. When you ask it to create
   something to share (a hello-world page, a docs folder), it writes those files
   in your project and then shares them. When you ask, it adds the `PATH` line
@@ -62,9 +62,16 @@ Only on your computer. The "Changes something" column says which commands do:
 
 Share commands may add `--user <USERNAME> <PASSWORD>` with the login you gave
 in chat; that puts the username and password on the `cruma` command line, where
-other programs on your computer can see them. The skill stores neither, never
-runs sign-in for you, creates no tunnel, sets no tunnel credentials and reads no
-token, key, credential file, keychain entry or environment variable. These are
+other programs on your computer can see them. The skill writes them to no file of its own, but they appear in
+the conversation and in the command the coding agent runs, which the agent may
+keep in its session history, so use a throwaway password. The skill never runs
+sign-in for you, creates no tunnel and sets no tunnel credentials; it opens no
+token, key, credential file, keychain entry or environment variable itself, but
+the `cruma` commands use the Cruma sign-in stored on your computer (in the OS
+keychain, or in an owner-only file in the Cruma config folder where no keychain
+is reachable). Shared traffic passes through Cruma's servers to reach the public
+URL. Besides `cruma`, the only commands it runs are `uname -m`, `ls -d`,
+`Get-AppxPackage` and `open -a Cruma`. These are
 the only `cruma` commands it runs (the last two rows are file and process
 changes, not `cruma` commands); the sign-in command and `cruma tunnel list`
 it only shows you to run yourself. For anything else it says the skill does
@@ -116,8 +123,9 @@ session.
 - No install without your yes, and none except the three commands above.
 - No anonymous tunnel: a signed-out agent gets asked to sign in, and nothing
   starts.
-- No token, key, credential file, keychain entry or environment variable read
-  from your machine; the only login it handles is the one you type in chat.
+- No token, key, credential file, keychain entry or environment variable opened
+  by the skill itself; the only login it handles is the one you type in chat
+  (the `cruma` commands use your stored Cruma sign-in).
 
 ## Links
 

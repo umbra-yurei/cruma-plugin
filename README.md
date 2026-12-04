@@ -50,11 +50,16 @@ its icon is `.claude-plugin/icon.png`.
 runs, fetches, sends and stores, what it needs (agent 1.0.24 or newer, a
 signed-in Cruma account, an agent with a shell on your own computer) and what it
 does not do. Its skill is `plugins/cruma-io/skills/agent/SKILL.md`. In short:
-it runs only commands written in the skill and reads no token, key, credential
-file, keychain entry or environment variable. For a password-protected share it
-asks you in chat for a username and password and passes them on the `cruma`
-command line, where other programs on your computer can see them; it stores
-neither. On Windows the install command accepts the Microsoft Store package and
+it runs only commands written in the skill (`cruma`, plus `uname -m`, `ls -d`,
+`Get-AppxPackage` and `open -a Cruma`); the skill itself opens no token, key,
+credential file, keychain entry or environment variable, but the `cruma`
+commands use the Cruma sign-in stored on your computer (in the OS keychain, or
+in an owner-only file in the Cruma config folder where no keychain is
+reachable). For a password-protected share it asks you in chat for a username
+and password and passes them on the `cruma` command line, where other programs
+on your computer can see them; they appear in the conversation and the command
+the coding agent runs, which it may keep in its session history, so use a
+throwaway password. On Windows the install command accepts the Microsoft Store package and
 source agreements for you. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; and it stops a share by ending the `cruma proxy` or `cruma serve` process it started.
 
 Codex and other skills-compatible agents can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and whose plugin bundles the MCP server:
