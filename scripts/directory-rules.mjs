@@ -67,6 +67,10 @@ const acceptsAgreements = /winget install[^`\n]*--accept-(?:package|source)-agre
 const installClaim = /\binstalls? (?:software|Cruma)\b|\bwinget\b/i;
 // 3. While the skill takes commands from `cruma --help`, no text may claim it runs only commands written in it.
 const helpDerived = /\b(?:use|read|run)\b[^.\n]{0,40}\s`cruma (?:<command> )?--help`|`cruma (?:<command> )?--help`\s+documents/i;
+// 12-04 finding on 0.22.3: the `cruma` commands the skill runs use the stored sign-in, and a typed password ends up
+// in the chat and the agent's session history. No text may claim it reads no stored credential or stores no password.
+const storedSignInUse = /--require-registered|cruma auth status/;
+const readsNothingClaim = /reads? no token, key, credential file, keychain entry or environment variable|it stores neither|stores neither/i;
 const writtenCommandsClaim = /only commands written in (?:the|this) skill|every command you run is written in this skill|runs? no command fetched/i;
 export function disclosureFailures(texts, skill) {
   const found = [];
@@ -79,6 +83,12 @@ export function disclosureFailures(texts, skill) {
   if (acceptsAgreements.test(skill)) {
     for (const { name, text } of texts) {
       if (installClaim.test(text) && !/agreements/i.test(text)) found.push(`${name} describes the install but not that the Windows (winget) command accepts the Microsoft Store package and source agreements for the user`);
+    }
+  }
+  if (storedSignInUse.test(skill)) {
+    for (const { name, text } of texts) {
+      const claim = readsNothingClaim.exec(text);
+      if (claim) found.push(`${name} says "${claim[0]}", but the \`cruma\` commands the skill runs use the Cruma sign-in stored on the computer and a typed password stays in the chat and the agent's session history; say the skill itself opens no secret, that the commands use the stored sign-in (and where it is kept), and where the password stays`);
     }
   }
   const help = helpDerived.exec(skill);

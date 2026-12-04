@@ -119,3 +119,11 @@ test("0.22.2: every listing text but the tagline fails the write-disclosure rule
   assert.ok(writeDisclosureFailures(current.texts, current.skill + "\nDelete the folder you created.").some((line) => /delete/i.test(line)));
   assert.deepEqual(writeDisclosureFailures(current.texts, current.skill), []);
 });
+
+test("a text claiming no stored credential is read or that nothing is stored fails while the skill runs cruma commands", () => {
+  const skill = "Run `cruma auth status`.";
+  const old = [{ name: "x", text: "It reads no token, key, credential file, keychain entry or environment variable; it stores neither." }];
+  assert.equal(disclosureFailures(old, skill).filter((line) => line.includes("stored on the computer")).length, 1);
+  const fixed = [{ name: "x", text: "The skill itself opens no token, key, credential file, keychain entry or environment variable, but the `cruma` commands use the stored sign-in." }];
+  assert.deepEqual(disclosureFailures(fixed, skill), []);
+});
