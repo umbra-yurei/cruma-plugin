@@ -2,7 +2,7 @@
 
 Lets a coding agent put a local dev server port or a folder on a **public**
 HTTPS URL from your signed-in Cruma account. It works through the `cruma`
-command line only: it ships no MCP server and no script, connects no MCP server, runs only commands written in the skill (never one taken from a page, a server or command output), and reads no token, key, credential file, keychain entry or environment variable. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo. On Windows the install command accepts the Microsoft Store package and source agreements for you. For a password-protected share it asks you in chat for a username and password and passes them on the `cruma` command line, where other programs on your computer can see them; it stores neither.
+command line only: it ships no MCP server and no script, connects no MCP server, runs only commands written in the skill (never one taken from a page, a server or command output), and reads no token, key, credential file, keychain entry or environment variable. It installs software: when `cruma` is missing it shows one fixed command (a Homebrew cask, winget from the Microsoft Store, or a global npm install) and runs it only after you say yes, never with sudo. On Windows the install command accepts the Microsoft Store package and source agreements for you. For a password-protected share it asks you in chat for a username and password and passes them on the `cruma` command line, where other programs on your computer can see them; it stores neither. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; and it stops a share by ending the `cruma proxy` or `cruma serve` process it started.
 
 ## What it does
 
@@ -16,6 +16,11 @@ command line only: it ships no MCP server and no script, connects no MCP server,
   share it asks you in chat for a username and password and passes them on the
   `cruma` command line, where other programs on your computer can see them; it
   stores neither.
+- Changes things on your computer, in three ways. When you ask it to create
+  something to share (a hello-world page, a docs folder), it writes those files
+  in your project and then shares them. When you ask, it adds the `PATH` line
+  to your shell profile (otherwise it edits no shell profile). It stops a share
+  by ending the `cruma proxy` or `cruma serve` process it started.
 - Uses your signed-in Cruma account. You sign in yourself with
   `cruma auth login --yes`; the skill never runs sign-in for you.
 
@@ -52,13 +57,16 @@ Only on your computer. The "Changes something" column says which commands do:
 | `open -a Cruma` | only if you ask for the desktop window | opens the app |
 | `cruma proxy http <port> --require-registered --json` | after your yes | publishes the port on a public URL |
 | `cruma serve <folder> --require-registered --json` | after your yes | publishes the folder on a public URL |
+| ending the `cruma proxy` or `cruma serve` process it started | when you ask to stop a share | takes the public URL down |
+| writing the files you asked it to create, and (only when you ask) the `PATH` line in your shell profile | when you ask for something created to share, or for the `PATH` line | creates files in your project; edits your shell profile |
 
 Share commands may add `--user <USERNAME> <PASSWORD>` with the login you gave
 in chat; that puts the username and password on the `cruma` command line, where
 other programs on your computer can see them. The skill stores neither, never
 runs sign-in for you, creates no tunnel, sets no tunnel credentials and reads no
 token, key, credential file, keychain entry or environment variable. These are
-the only `cruma` commands it runs; the sign-in command and `cruma tunnel list`
+the only `cruma` commands it runs (the last two rows are file and process
+changes, not `cruma` commands); the sign-in command and `cruma tunnel list`
 it only shows you to run yourself. For anything else it says the skill does
 not support it and points to https://cruma.io.
 
@@ -89,13 +97,16 @@ server, web page or command output returns.
   operating system and the CPU architecture, plus a random install ID unless
   telemetry is off (`CRUMA_NO_TELEMETRY=1`); no user content and no machine
   hostname. Request logs stay on your computer.
-- **Stores:** nothing. The plugin keeps no files or state. `cruma` keeps its own
+- **Stores:** nothing of its own: the plugin keeps no state. The files you ask
+  it to create stay in your project, and the `PATH` line you ask for stays in
+  your shell profile. `cruma` keeps its own
   identity and certificates in its cache directory.
 
 ## How a share ends
 
 The URL works while the background `cruma proxy` or `cruma serve` process the
-agent started keeps running. Ending that process takes the URL down. There is
+agent started keeps running. Ending that process takes the URL down. It ends
+that process itself when you ask it to stop a share. There is
 no list or stop command; the agent keeps its own list of what it started in the
 session.
 

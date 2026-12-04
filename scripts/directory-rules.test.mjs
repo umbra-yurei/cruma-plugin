@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures, writeDisclosureFailures } from "./directory-rules.mjs";
 
 const old = execFileSync("git", ["show", "3bb1b4a:plugins/cruma-io/skills/agent/SKILL.md"], { encoding: "utf8" });
 const section = old.slice(old.indexOf("**Only when the user explicitly asks you to install it**"), old.indexOf("On a Mac, first look"));
@@ -99,4 +99,23 @@ test("the current listing texts and skill pass every disclosure rule", () => {
   const current = listingAt(null);
   assert.ok(current.skill.includes("--user") && current.skill.includes("--accept-package-agreements"));
   assert.deepEqual(disclosureFailures(current.texts, current.skill), []);
+});
+
+// 0.22.2 (6811928) was refused on 12-03: its copy hid that the skill creates files, edits a shell profile and ends processes.
+test("0.22.2: every listing text but the tagline fails the write-disclosure rule; the current texts pass", () => {
+  const old = listingAt("6811928");
+  const found = writeDisclosureFailures(old.texts, old.skill);
+  for (const name of ["claude manifest", "codex manifest", "longDescription", "marketplace", "skill description", "readme"]) {
+    for (const what of ["creates files", "edits a shell profile on request", "ends the process it started"]) assert.ok(found.some((line) => line.startsWith(`${name} does not state that the skill ${what}`)), `${name}: ${what}`);
+  }
+  assert.ok(!found.some((line) => line.startsWith("shortDescription")));
+  assert.match(found.join("\n"), /readme says "Stores:\*\* nothing"/);
+  assert.ok(writeDisclosureFailures([{ name: "x", text: "It is read-only." }], old.skill).some((line) => /read-only/.test(line)));
+  assert.deepEqual(writeDisclosureFailures([{ name: "x", text: "Search-only." }], "Run `cruma auth status`."), []);
+  const current = listingAt(null);
+  const denied = current.texts[3].text.replace("adds the `PATH` line to your shell profile", "edits no shell profile");
+  assert.ok(writeDisclosureFailures([{ name: "x", text: denied }], current.skill).some((line) => /shell profile/.test(line)));
+  assert.ok(writeDisclosureFailures([{ name: "x", text: "It never writes files." }], current.skill).some((line) => /never writes/.test(line)));
+  assert.ok(writeDisclosureFailures(current.texts, current.skill + "\nDelete the folder you created.").some((line) => /delete/i.test(line)));
+  assert.deepEqual(writeDisclosureFailures(current.texts, current.skill), []);
 });

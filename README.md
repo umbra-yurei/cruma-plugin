@@ -55,7 +55,7 @@ file, keychain entry or environment variable. For a password-protected share it
 asks you in chat for a username and password and passes them on the `cruma`
 command line, where other programs on your computer can see them; it stores
 neither. On Windows the install command accepts the Microsoft Store package and
-source agreements for you.
+source agreements for you. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; and it stops a share by ending the `cruma proxy` or `cruma serve` process it started.
 
 Codex and other skills-compatible agents can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and whose plugin bundles the MCP server:
 `npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-local`
@@ -87,6 +87,7 @@ Each refusal below came from the directory's review of a submission. The
   - Password on the command line: no "reads no secrets" or "never reads credentials" while the skill passes `--user <USERNAME> <PASSWORD>`; every listing says the login goes on the `cruma` command line, where other programs can see it, and claims only that it reads no token, key, credential file, keychain entry or environment variable.
   - Agreements accepted at install: a listing that describes the install says the winget command accepts the Microsoft Store package and source agreements for the user, while that line carries `--accept-*`.
   - Commands from `--help`: no "runs only commands written in the skill" (or "runs no command fetched") while the skill says to use or read `cruma --help`; the skill lists every `cruma` command and flag it runs and sends anything else to https://cruma.io.
+- 12-03 finding on 0.22.2: "your listing copy says the product is narrower than what it does." Every listing text states what the skill writes: it creates the files you ask it to create to share, adds the `PATH` line to your shell profile on request, and ends the `cruma proxy`/`cruma serve` process it started; none says "Stores: nothing" or "read-only" (`check-plugin`: `writeDisclosureFailures` in `scripts/directory-rules.mjs`, unit-tested against 0.22.2's texts). The same check for `cruma-cloud` and `cruma-local` (which would derive verbs from a tool-list snapshot) is not built yet. The check knows the three write behaviours the skill has today and fails any other delete/overwrite instruction in the skill until it is added; it is not a general write detector.
 - No local MCP server, and no text that adds one (`check-plugin`: `mcp add|list`, manifest `mcpServers`/`hooks` keys).
 - No reading the environment, tokens, keys or credential files (`check-plugin`: `CLAUDECODE|printenv|$env:`).
 - Only md/json/png file types plus `LICENSE` from an unverified organization (`check-plugin`: file type rule).
