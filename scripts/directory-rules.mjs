@@ -95,14 +95,20 @@ export function disclosureFailures(texts, skill) {
 // files, edits a shell profile on request and ends the processes it started; a listing text must state each one
 // the skill instructs, and must not claim to store nothing or to be read-only. The tagline (`shortDescription`) is
 // exempt: it names the product, not its effects. `texts` is [{ name, text }]; `skill` is SKILL.md.
+// LIMIT: the rule knows the three write behaviours the skill has today (`skillWrites`), each stated positively in
+// the listing, and refuses the denials above. It does not discover write instructions in general: any other
+// delete/overwrite/remove instruction in the skill fails `unlistedWrite` until it is added to `skillWrites`.
+const unlistedWrite = /\brm\b|Remove-Item|\bdelete\b|overwrit|\bunlink\b/i;
 const skillWrites = [
-  ["creates files", /create and serve something|site you create/i, /\bwrites? (?:those |the )?files\b/i, "it writes those files in your project"],
-  ["edits a shell profile on request", /shell profile/i, /\bshell profile\b/i, "it adds the `PATH` line to your shell profile when you ask"],
+  ["creates files", /create and serve something|site you create/i, /\bit writes (?:those |the )?files\b/i, "it writes those files in your project"],
+  ["edits a shell profile on request", /shell profile/i, /\badds the `PATH` line to your shell profile\b/i, "it adds the `PATH` line to your shell profile when you ask"],
   ["ends the process it started", /end the background process/i, /\bending the [^.;]{0,40}process it started/i, "it stops a share by ending the `cruma proxy` or `cruma serve` process it started"],
 ];
-const narrowClaim = /read-only|search-only|view-only|\bStores:\*{0,2} nothing(?! of its own)\b|keeps no files/i;
+const narrowClaim = /read-only|search-only|view-only|\bStores:\*{0,2} nothing(?! of its own)\b|keeps no files|\bnever writes? (?:any )?files|\bwrites? no files/i;
 export function writeDisclosureFailures(texts, skill) {
   const found = [];
+  const extra = unlistedWrite.exec(skill);
+  if (extra) found.push(`the skill has a write or delete instruction ("${extra[0]}") that skillWrites does not know; add it to skillWrites and state it in every listing text`);
   for (const { name, text } of texts) {
     if (/shortDescription$/.test(name)) continue;
     for (const [what, inSkill, inText, say] of skillWrites) {

@@ -104,7 +104,6 @@ failures.push(...claimFailures("cruma agent skill description", /^description: (
     { name: "plugins/cruma-io/README.md", text: directoryReadme },
   ];
   failures.push(...listingClaimFailures(listingTexts, directorySkill));
-  failures.push(...writeDisclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: (() => { const r = readFileSync(join(root, "README.md"), "utf8"); const s = r.indexOf("## The `cruma-io` plugin"); return r.slice(s, r.indexOf("### Submitting the `cruma-io` plugin", s)); })() }], directorySkill));
   // The root README's description of cruma-io is part of the listing too: its section up to the submission notes,
   // which quote refused claims on purpose.
   const rootReadme = readFileSync(join(root, "README.md"), "utf8");
@@ -113,6 +112,7 @@ failures.push(...claimFailures("cruma agent skill description", /^description: (
   const rootSection = sectionStart < 0 || sectionEnd < 0 ? "" : rootReadme.slice(sectionStart, sectionEnd);
   if (!rootSection) failures.push("README.md must keep its `## The `cruma-io` plugin` section followed by `### Submitting the `cruma-io` plugin`");
   failures.push(...disclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: rootSection }], directorySkill));
+  failures.push(...writeDisclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: rootSection }], directorySkill));
 }
 const directoryDescription = /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "";
 if (!directoryDescription.includes("an agent with a shell on the user's own computer") || !/^## 0\. Where this works/m.test(directorySkill)) failures.push("cruma agent skill must say in its description that sharing needs an agent with a shell on the user's own computer and must check that in a `## 0. Where this works` section");

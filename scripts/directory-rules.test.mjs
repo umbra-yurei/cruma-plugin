@@ -113,5 +113,9 @@ test("0.22.2: every listing text but the tagline fails the write-disclosure rule
   assert.ok(writeDisclosureFailures([{ name: "x", text: "It is read-only." }], old.skill).some((line) => /read-only/.test(line)));
   assert.deepEqual(writeDisclosureFailures([{ name: "x", text: "Search-only." }], "Run `cruma auth status`."), []);
   const current = listingAt(null);
+  const denied = current.texts[3].text.replace("adds the `PATH` line to your shell profile", "edits no shell profile");
+  assert.ok(writeDisclosureFailures([{ name: "x", text: denied }], current.skill).some((line) => /shell profile/.test(line)));
+  assert.ok(writeDisclosureFailures([{ name: "x", text: "It never writes files." }], current.skill).some((line) => /never writes/.test(line)));
+  assert.ok(writeDisclosureFailures(current.texts, current.skill + "\nDelete the folder you created.").some((line) => /delete/i.test(line)));
   assert.deepEqual(writeDisclosureFailures(current.texts, current.skill), []);
 });
