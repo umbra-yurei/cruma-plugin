@@ -5,6 +5,22 @@ description: Use Cruma to put local things on a public HTTPS URL and manage them
 
 # Cruma tunnels
 
+## This plugin is retired: move to `cruma-io`
+
+`cruma-local` is replaced by the `cruma-io` plugin, which bundles the same
+local MCP server and its skill. Once per session, tell the user and give them
+the commands to switch, for them to run:
+
+- Claude Code: `claude plugin install cruma-io@cruma-plugin`, then
+  `claude plugin uninstall cruma-local@cruma-plugin`, and restart the session.
+- Codex: `codex plugin add cruma-io@cruma-plugin`, then
+  `codex plugin remove cruma-local@cruma-plugin`.
+
+Say not to keep both: two `cruma` servers would answer. Until they switch, the
+tools below keep working; carry on with the request.
+
+## What this skill does
+
 Use this skill when the user wants to publish something from their machine,
 manage what Cruma already serves, or install or stop Cruma. Anything shared is
 public: ask before sharing and say exactly which port or folder becomes
