@@ -1,16 +1,19 @@
-// The Codex CLI and JSON Schema validator that scripts/check-codex.mjs and scripts/codex-eval.mjs
-// use, pinned the way .github/workflows/validate.yml pins Claude Code. They are installed once
-// into .eval-work/tools (ignored by git), never into the plugin trees.
+// The Codex CLI and JSON Schema validator that scripts/check-codex.mjs
+// uses, pinned the way .github/workflows/validate.yml pins Claude Code. They are installed once
+// into .check-work/tools (ignored by git), never into the plugin trees.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { EVAL_WORK } from "./eval-cases.mjs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const CODEX_VERSION = "0.171.0";
 export const AJV_VERSION = "8.17.1";
 
-const tools = join(EVAL_WORK, "tools");
+export const root = dirname(dirname(fileURLToPath(import.meta.url)));
+export const CHECK_WORK = join(root, ".check-work");
+const tools = join(CHECK_WORK, "tools");
 
 function installedVersion(name) {
   const manifest = join(tools, "node_modules", name, "package.json");

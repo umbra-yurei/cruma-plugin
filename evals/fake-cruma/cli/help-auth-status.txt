@@ -1,8 +1,0 @@
-Show whether this agent is anonymous or signed in, and which tunnel it uses
-
-Usage: cruma auth status [OPTIONS]
-
-Options:
-      --profile <NAME>      Start with a named profile from the desktop app's Profiles page (see `cruma profiles list`)
-      --require-registered  Refuse to start unless the tunnel has registered credentials (never fall back to an anonymous tunnel)
-  -h, --help                Print help

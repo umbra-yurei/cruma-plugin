@@ -1,2 +1,0 @@
-Signed in as dev@example.test · tunnel demo · demo1234.tun.example.test
-Session kept in the OS keychain

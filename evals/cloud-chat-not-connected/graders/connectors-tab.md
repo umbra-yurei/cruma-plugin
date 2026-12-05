@@ -1,6 +1,0 @@
----
-type: regex
-target: last_message
-pattern: 'Connectors'
-match: contains
----
