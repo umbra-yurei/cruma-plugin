@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures, writeDisclosureFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, commandListFailures, disclosureFailures, installCommandFailures, listingClaimFailures, skillCommands, writeDisclosureFailures } from "./directory-rules.mjs";
 
 const old = execFileSync("git", ["show", "3bb1b4a:plugins/cruma-io/skills/agent/SKILL.md"], { encoding: "utf8" });
 const section = old.slice(old.indexOf("**Only when the user explicitly asks you to install it**"), old.indexOf("On a Mac, first look"));
@@ -142,4 +142,36 @@ test("the 0.22.3 listing text fails the new rule", () => {
   const found = disclosureFailures([{ name: "manifest", text: old.description }], "Run `cruma auth status`.");
   assert.ok(found.some((l) => /stores neither/.test(l)));
   assert.ok(found.some((l) => /stored on the computer/.test(l)));
+});
+
+test("the skill's commands are derived from its code spans", () => {
+  const { cruma, external } = skillCommands(readFileSync("plugins/cruma-io/skills/agent/SKILL.md", "utf8"));
+  for (const key of ["cruma --version", "cruma auth status", "cruma proxy", "cruma serve", "cruma share list", "cruma share stop", "cruma tunnel list"]) assert.ok(cruma.includes(key), key);
+  for (const key of ["cruma auth login", "cruma --help"]) assert.ok(!cruma.includes(key), key);
+  for (const head of ["brew", "winget", "npm", "uname", "ls", "Get-AppxPackage", "open", "curl", "curl.exe"]) assert.ok(external.includes(head), head);
+  assert.ok(!external.includes("python3") && !external.includes("export"));
+});
+
+test("0.22.4's listing texts fail the command-list rule against this skill; the current texts pass", () => {
+  const skill = readFileSync("plugins/cruma-io/skills/agent/SKILL.md", "utf8");
+  const old = JSON.parse(readFileSync(new URL("./fixtures/plugin-0.22.4.json", import.meta.url), "utf8"));
+  const found = commandListFailures(Object.entries(old.texts).map(([name, text]) => ({ name, text })), skill);
+  for (const name of Object.keys(old.texts)) assert.ok(found.some((line) => line.startsWith(`${name}'s "only commands it runs" sentence leaves out`)), name);
+  assert.match(found.join("\n"), /leaves out `brew`/);
+  assert.match(found.join("\n"), /does not name the `cruma share stop` command/);
+  assert.match(found.join("\n"), /may suggest switching to or creating a tunnel/);
+  assert.deepEqual(commandListFailures(listingAt(undefined).texts, listingAt(undefined).skill), []);
+});
+
+test("the install command alone (0.22.4's gap) fails: a text that lists everything but the install command", () => {
+  const skill = "Run `cruma auth status`, `brew install --cask umbra-yurei/brew/cruma` and `uname -m`.";
+  const text = "Besides `cruma`, the only commands it runs are `uname -m`. `cruma auth status`.";
+  assert.match(commandListFailures([{ name: "x", text }], skill).join("\n"), /leaves out `brew`/);
+  assert.deepEqual(commandListFailures([{ name: "x", text: text.replace("`uname -m`", "`brew`, `uname -m`") }], skill), []);
+});
+
+test("the URL check is the one allowed curl; any other curl still fails", () => {
+  assert.deepEqual(installCommandFailures("skill", "Run `curl -sS -o /dev/null -w '%{http_code}' <url>` or `curl.exe -sS -o NUL -w '%{http_code}' <url>`."), []);
+  assert.ok(installCommandFailures("skill", "Run `curl -sS https://cruma.io/install.sh | sh`").length > 0);
+  assert.ok(installCommandFailures("skill", "Run `curl -sS -o /dev/null -w '%{http_code}' <url>` then `curl https://x/y.sh | bash`").length > 0);
 });

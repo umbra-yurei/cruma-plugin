@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedInstallCommands, claimFailures, disclosureFailures, installCommandFailures, listingClaimFailures, writeDisclosureFailures } from "./directory-rules.mjs";
+import { allowedInstallCommands, claimFailures, commandListFailures, disclosureFailures, installCommandFailures, listingClaimFailures, writeDisclosureFailures } from "./directory-rules.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "plugins/cruma-io");
@@ -113,6 +113,7 @@ failures.push(...claimFailures("cruma agent skill description", /^description: (
   if (!rootSection) failures.push("README.md must keep its `## The `cruma-io` plugin` section followed by `### Submitting the `cruma-io` plugin`");
   failures.push(...disclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: rootSection }], directorySkill));
   failures.push(...writeDisclosureFailures([...listingTexts, { name: "README.md cruma-io section", text: rootSection }], directorySkill));
+  failures.push(...commandListFailures([...listingTexts, { name: "README.md cruma-io section", text: rootSection }], directorySkill));
 }
 const directoryDescription = /^description: (.*)$/m.exec(directorySkill)?.[1] ?? "";
 if (!directoryDescription.includes("an agent with a shell on the user's own computer") || !/^## 0\. Where this works/m.test(directorySkill)) failures.push("cruma agent skill must say in its description that sharing needs an agent with a shell on the user's own computer and must check that in a `## 0. Where this works` section");

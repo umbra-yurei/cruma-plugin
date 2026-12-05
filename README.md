@@ -50,8 +50,7 @@ its icon is `.claude-plugin/icon.png`.
 runs, fetches, sends and stores, what it needs (agent 1.0.24 or newer, a
 signed-in Cruma account, an agent with a shell on your own computer) and what it
 does not do. Its skill is `plugins/cruma-io/skills/agent/SKILL.md`. In short:
-it runs only commands written in the skill (`cruma`, plus `uname -m`, `ls -d`,
-`Get-AppxPackage` and `open -a Cruma`); the skill itself opens no token, key,
+it runs only commands written in the skill. The `cruma` commands it runs are `cruma --version`, `cruma auth status`, `cruma proxy http`, `cruma serve`, `cruma share list`, `cruma share stop` and `cruma tunnel list`. Besides `cruma`, the only commands it runs are the one install command (`brew`, `winget` or `npm`, after your yes), `uname -m`, `ls -d`, `Get-AppxPackage`, `open -a Cruma` and `curl -sS -o /dev/null -w '%{http_code}' <url>` (on Windows `curl.exe -sS -o NUL -w '%{http_code}' <url>`) to check that the public URL serves your share. The skill itself opens no token, key,
 credential file, keychain entry or environment variable, but the `cruma`
 commands use the Cruma sign-in stored on your computer (in the OS keychain, or
 in an owner-only file in the Cruma config folder where no keychain is
@@ -60,7 +59,7 @@ and password and passes them on the `cruma` command line, where other programs
 on your computer can see them; they appear in the conversation and the command
 the coding agent runs, which it may keep in its session history, so use a
 throwaway password. On Windows the install command accepts the Microsoft Store package and
-source agreements for you. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; and it stops a share by ending the `cruma proxy` or `cruma serve` process it started.
+source agreements for you. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; it stops a share with `cruma share stop` when a running Cruma agent holds it, or by ending the `cruma proxy` or `cruma serve` process it started; and it may suggest, for you to run yourself, switching this computer to an unused tunnel or creating one (it never runs that).
 
 Codex and other skills-compatible agents can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and whose plugin bundles the MCP server:
 `npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-local`
@@ -92,6 +91,8 @@ Each refusal below came from the directory's review of a submission. The
   - Password on the command line: no "reads no secrets" or "never reads credentials" while the skill passes `--user <USERNAME> <PASSWORD>`; every listing says the login goes on the `cruma` command line, where other programs can see it, and claims only that it reads no token, key, credential file, keychain entry or environment variable.
   - Agreements accepted at install: a listing that describes the install says the winget command accepts the Microsoft Store package and source agreements for the user, while that line carries `--accept-*`.
   - Commands from `--help`: no "runs only commands written in the skill" (or "runs no command fetched") while the skill says to use or read `cruma --help`; the skill lists every `cruma` command and flag it runs and sends anything else to https://cruma.io.
+- 12-04 finding on 0.22.3: the listing claimed it "reads no token, key, credential file, keychain entry or environment variable" and that it "stores neither" the password, while the `cruma` commands it runs use the stored Cruma sign-in and a typed password stays in the chat and the agent's session history. Fixed in 0.22.4 (`check-plugin`: `disclosureFailures`, unit-tested against `scripts/fixtures/plugin-0.22.3.json`).
+- The "only commands" gap 0.22.4 still had: its sentence listed `uname -m`, `ls -d`, `Get-AppxPackage` and `open -a Cruma` as the only commands besides `cruma`, but the skill also runs one install command (`brew`, `winget` or `npm`). 0.22.4 nevertheless passed the directory's auto-review, so the review did not catch this gap; we still treat any listing text that names fewer commands than the skill runs as a refusal waiting to happen. 0.23.0 adds the URL check, `cruma share list`, `cruma share stop` and `cruma tunnel list`, and the listing may now say it suggests switching to or creating a tunnel (`check-plugin`: `commandListFailures` in `scripts/directory-rules.mjs` derives every command from the skill's code spans and fails any listing text that leaves one out; unit-tested against `scripts/fixtures/plugin-0.22.4.json`).
 - 12-03 finding on 0.22.2: "your listing copy says the product is narrower than what it does." Every listing text states what the skill writes: it creates the files you ask it to create to share, adds the `PATH` line to your shell profile on request, and ends the `cruma proxy`/`cruma serve` process it started; none says "Stores: nothing" or "read-only" (`check-plugin`: `writeDisclosureFailures` in `scripts/directory-rules.mjs`, unit-tested against 0.22.2's texts). The same check for `cruma-cloud` and `cruma-local` (which would derive verbs from a tool-list snapshot) is not built yet. The check knows the three write behaviours the skill has today and fails any other delete/overwrite instruction in the skill until it is added; it is not a general write detector.
 - No local MCP server, and no text that adds one (`check-plugin`: `mcp add|list`, manifest `mcpServers`/`hooks` keys).
 - No reading the environment, tokens, keys or credential files (`check-plugin`: `CLAUDECODE|printenv|$env:`).
@@ -99,6 +100,10 @@ Each refusal below came from the directory's review of a submission. The
 - A signed-in account behind every publish: share commands carry `--require-registered` (`check-plugin`: share command rule).
 - The name `cruma` is confusable with "crumb", hence the id `cruma-io` (no automatic rule).
 - No `privacyPolicyUrl` in the Claude manifests; give it in the submission form (`check-plugin`).
+
+#### Submission note for 0.23.0
+
+> 0.23.0 changes the skill's hand-off and adds commands, and every listing text names all of them. The skill now checks whether a signed-in Cruma agent is already running (`cruma share list --json`) and hands off by the ready line's `lifetime`: a share held by a running agent is listed with `cruma share list` and stopped with `cruma share stop <share>`; a share that is a process of its own ends when that process ends. After the ready line it fetches the public URL five times (`curl -sS -o /dev/null -w '%{http_code}' <url>`) and does not present a URL that serves something else. When a tunnel is used by two connections it explains that and may suggest, for the user to run, switching to an unused tunnel or creating one; it never runs `cruma auth login` and creates no tunnel. It may run the read-only `cruma tunnel list`. The "commands it runs" sentence in every text now lists all of them, including the install command, which 0.22.4's sentence left out.
 
 #### Submission note for 0.22.2
 

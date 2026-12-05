@@ -14,6 +14,9 @@ export const allowedInstallCommands = [
   "npm install --global cruma",
 ];
 const installCommand = /\bnpx\s+[^`\n|;&]*|\b(?:brew|npm|yarn|pnpm|bun|winget|choco|scoop|apt|apt-get|dnf|yum|pacman|zypper|apk|snap|flatpak|pip3?|pipx|cargo|gem|go|dpkg|rpm|msiexec)\s+(?:install|add|upgrade|update|i|-i|-S|run|exec|dlx|x)\b[^`\n|;&]*/g;
+// The one fetch the skill makes: the URL check after a share starts (`curl.exe` on Windows). It fetches the share's own public
+// URL and runs nothing it returns, so it is removed from a line before the download rule reads it.
+const urlCheck = /curl(?:\.exe)? -sS -o (?:\/dev\/null|NUL) -w '%\{http_code\}' <url>/g;
 const downloadAndRun = /\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b|\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b|\|\s*iex\b|Invoke-Expression|\b(?:hdiutil|msiexec)\b|\.(?:dmg|msi|pkg|exe|tar\.gz)\b/i;
 
 // Fails any install command outside the allow-list, any script pipe, and any download that is then run.
@@ -23,7 +26,7 @@ export function installCommandFailures(name, text) {
     const command = match[0].trim();
     if (!allowedInstallCommands.includes(command)) found.push(`${name} carries an install command outside the allow-list: ${command.slice(0, 100)}`);
   }
-  for (const line of text.split("\n")) {
+  for (const line of text.split("\n").map((line) => line.replace(urlCheck, ""))) {
     if (downloadAndRun.test(line)) found.push(`${name} downloads, pipes or runs a fetched file: ${line.trim().slice(0, 100)}`);
   }
   return found;
@@ -51,7 +54,8 @@ export function listingClaimFailures(texts, skill) {
     }
   }
   const logins = new Map();
-  for (const { name, text } of texts) for (const m of text.matchAll(/cruma auth login[^`\n.;,)]*/g)) logins.set(m[0].trim(), [...(logins.get(m[0].trim()) ?? []), name]);
+  // `cruma auth login --tunnel <name>` switches tunnels and is not the sign-in command.
+  for (const { name, text } of texts) for (const m of text.matchAll(/cruma auth login(?! --tunnel)[^`\n.;,)]*/g)) logins.set(m[0].trim(), [...(logins.get(m[0].trim()) ?? []), name]);
   if (logins.size > 1) found.push(`listing texts give different sign-in commands: ${[...logins].map(([command, names]) => `\`${command}\` in ${names.join(", ")}`).join("; ")}`);
   return found;
 }
@@ -132,6 +136,49 @@ export function writeDisclosureFailures(texts, skill) {
     }
     const claim = narrowClaim.exec(text);
     if (claim && skillWrites.some(([, inSkill]) => inSkill.test(skill))) found.push(`${name} says "${claim[0]}", but the skill writes files, edits a shell profile on request and ends processes it started; state those instead`);
+  }
+  return found;
+}
+
+// 12-04 finding on 0.22.3, and the gap 0.22.4 still had: "Besides `cruma`, the only commands it runs are ..." left out the
+// install command, so a listing text named fewer commands than the skill runs. The commands are derived from the code spans of
+// SKILL.md's body, and every listing text must name each of them. `texts` is [{ name, text }]; `skill` is SKILL.md.
+// A span the skill shows only to be refused or run by the user is not a command it runs.
+const neverRun = new Set(["cruma auth login", "cruma config set-credentials", "cruma --help", "python3"]);
+const crumaGroups = new Set(["share", "tunnel", "auth", "config", "profiles"]);
+const codeSpans = (text) => [...text.replace(/^```[^\n]*\n([\s\S]*?)^```/gm, "`$1`").matchAll(/`([^`]+)`/g)].flatMap((match) => match[1].split("\n")).map((span) => span.trim()).filter(Boolean);
+export function skillCommands(skill) {
+  const body = skill.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const cruma = new Set();
+  const external = new Set();
+  for (const span of codeSpans(body)) {
+    const [head, second, third] = span.split(/\s+/);
+    if (head === "cruma") {
+      const key = second === "--version" ? "cruma --version" : crumaGroups.has(second) && /^[a-z]/.test(third ?? "") ? `cruma ${second} ${third}` : /^[a-z]+$/.test(second ?? "") ? `cruma ${second}` : null;
+      if (key && !neverRun.has(key)) cruma.add(key);
+    } else if (/^[A-Za-z][\w.-]*$/.test(head) && span.split(/\s+/).slice(1).some((token) => /^[-<'/~]/.test(token)) && !neverRun.has(head)) {
+      external.add(head);
+    }
+  }
+  return { cruma: [...cruma], external: [...external] };
+}
+const onlyCommandsSentence = /Besides `cruma`, the only commands it runs are[\s\S]*?\.(?=\s|$)/;
+export function commandListFailures(texts, skill) {
+  const found = [];
+  const { cruma, external } = skillCommands(skill);
+  const suggestsTunnel = /`cruma auth login --tunnel <name>`/.test(skill);
+  for (const { name, text } of texts) {
+    if (/shortDescription$/.test(name)) continue;
+    const spans = codeSpans(text);
+    for (const key of cruma) if (!spans.some((span) => span.startsWith(key))) found.push(`${name} does not name the \`${key}\` command the skill runs; every listing text must list every command the skill runs`);
+    const sentence = onlyCommandsSentence.exec(text);
+    if (!sentence) {
+      found.push(`${name} has no "Besides \`cruma\`, the only commands it runs are ..." sentence naming ${external.join(", ")}`);
+    } else {
+      const named = new Set(codeSpans(sentence[0]).map((span) => span.split(/\s+/)[0]));
+      for (const head of external) if (!named.has(head)) found.push(`${name}'s "only commands it runs" sentence leaves out \`${head}\`, which the skill runs`);
+    }
+    if (suggestsTunnel && !/suggest[^.]{0,160}(?:switch|creat)[^.]{0,80}tunnel/i.test(text)) found.push(`${name} does not say the skill may suggest switching to or creating a tunnel (for you to run yourself)`);
   }
   return found;
 }
