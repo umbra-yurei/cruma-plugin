@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "cruma-io",
   "displayName": "Cruma",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cruma for coding agents: put a dev server port or a folder on a public HTTPS URL, protect it, and manage your running Cruma. The plugin runs a local MCP server (`cruma mcp`, started from the `cruma` installed on your computer) that attaches to your running Cruma app or agent, so the coding agent can change its sites, routes, middlewares and auth, processes, firewall/WAF rules, request recording and config; when no Cruma agent runs, it starts a temporary anonymous one. Shares are public unless you protect them (password, IP allowlist or Sign in with Cruma). Anonymous shares need no account. When Cruma is missing, it installs it on request: one fixed Homebrew, winget or npm command, run only after you say yes.",
   "author": {
     "name": "Cruma.io"
