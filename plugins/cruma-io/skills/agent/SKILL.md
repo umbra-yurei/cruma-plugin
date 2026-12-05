@@ -8,7 +8,9 @@ description: Use whenever the user mentions Cruma or the `cruma` command, or wan
 Use this skill when the user wants to publish something from their machine,
 manage what their Cruma already serves, or install or stop Cruma. Anything
 shared is public unless it is protected: say exactly which port or folder
-becomes reachable.
+becomes reachable. A request that names the port or folder is the go-ahead;
+ask first only when it leaves out what to share or the content looks private
+(**Protect what looks private**), and then wait for the answer.
 
 ## What this plugin runs
 
