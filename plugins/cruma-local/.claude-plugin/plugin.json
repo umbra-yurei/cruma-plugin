@@ -1,9 +1,9 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "cruma-local",
-  "displayName": "Cruma Local",
-  "version": "0.18.2",
-  "description": "Cruma tunnel agent with a bundled local MCP server: the plugin connects `cruma mcp` itself, so a coding session can publish a dev server or a folder (several sites at once) with no extra setup.",
+  "displayName": "Cruma Local (retired)",
+  "version": "0.19.0",
+  "description": "Retired: replaced by the `cruma-io` plugin, which bundles the same local MCP server. Install `cruma-io` and uninstall this one (`claude plugin install cruma-io@cruma-plugin`, then `claude plugin uninstall cruma-local@cruma-plugin`); do not keep both, or two `cruma` servers answer. Its tools keep working until you switch.",
   "author": {
     "name": "Cruma.io"
   },

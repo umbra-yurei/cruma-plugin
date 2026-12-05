@@ -19,38 +19,44 @@ function validIcon(file) {
   return width === height && width >= 512 && width <= 2048 && statSync(file).size < 2_000_000;
 }
 
-const localClaude = json(local, ".mcp.json");
-const localCodex = json(local, "mcp.json").mcpServers;
-if (Object.keys(localClaude).join() !== "cruma" || Object.keys(localCodex).join() !== "cruma") failures.push("cruma-local manifests must declare only `cruma`");
-if (localClaude.cruma?.args?.length !== 1 || localCodex.cruma?.args?.length !== 1) failures.push("cruma-local manifests must pass only the launcher file; the launcher owns origin arguments");
-const claudeLauncher = localClaude.cruma?.args?.[0]?.replace("${CLAUDE_PLUGIN_ROOT}/", "");
-const codexLauncher = localCodex.cruma?.args?.[0]?.replace("${PLUGIN_ROOT}/", "");
-if (localClaude.cruma?.command !== "node" || claudeLauncher !== codexLauncher || !existsSync(join(local, claudeLauncher ?? ""))) failures.push("cruma-local manifests must run the same in-plugin Node launcher");
+// cruma-io and cruma-local each bundle the local MCP server: both manifests declare only `cruma`, run the
+// same in-plugin Node launcher, and pass it only the launcher file (the launcher owns the origin arguments).
+const readme = readFileSync(join(root, "README.md"), "utf8");
+const skills = new Map();
+for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"]]) {
+  const claude = json(plugin, ".mcp.json");
+  const codex = json(plugin, "mcp.json").mcpServers;
+  if (Object.keys(claude).join() !== "cruma" || Object.keys(codex).join() !== "cruma") failures.push(`${name} manifests must declare only \`cruma\``);
+  if (claude.cruma?.args?.length !== 1 || codex.cruma?.args?.length !== 1) failures.push(`${name} manifests must pass only the launcher file; the launcher owns origin arguments`);
+  const claudeLauncher = claude.cruma?.args?.[0]?.replace("${CLAUDE_PLUGIN_ROOT}/", "");
+  const codexLauncher = codex.cruma?.args?.[0]?.replace("${PLUGIN_ROOT}/", "");
+  if (claude.cruma?.command !== "node" || codex.cruma?.command !== "node" || claudeLauncher !== codexLauncher || !existsSync(join(plugin, claudeLauncher ?? ""))) failures.push(`${name} manifests must run the same in-plugin Node launcher`);
 
-const agent = readFileSync(join(local, "skills/agent/SKILL.md"), "utf8");
-if (!/^name: agent$/m.test(agent) || /^disable-model-invocation:/m.test(agent)) failures.push("cruma-local agent skill must be model-invocable and named agent");
-if (/session_context|\/cruma:(board|memory)|skills\/(board|memory)/.test(agent)) failures.push("cruma-local agent skill must not contain cloud session, board, or memory instructions");
-const launcher = readFileSync(join(local, "mcp/launcher.mjs"), "utf8");
-const minimumAgentVersion = /^export const MINIMUM_AGENT_VERSION = "(\d+\.\d+\.\d+)";$/m.exec(launcher)?.[1];
-if (!minimumAgentVersion) failures.push("cruma-local launcher must export its typed minimum agent version");
-else {
-  const readme = readFileSync(join(root, "README.md"), "utf8");
-  const minimumVersionConsumers = [
-    ["cruma-local skill", agent],
-    ["README", readme],
-  ];
-  for (const [name, contents] of minimumVersionConsumers) {
-    if (!contents.includes(minimumAgentVersion)) failures.push(`${name} must match the typed minimum agent version ${minimumAgentVersion}`);
-  }
-  if (!readme.includes(`\`cruma-local\` skill, which needs agent ${minimumAgentVersion} or newer`)) failures.push("README must distinguish cruma-local's typed minimum from the skill-only cruma minimum");
+  const skill = readFileSync(join(plugin, "skills/agent/SKILL.md"), "utf8");
+  skills.set(name, skill);
+  if (!/^name: agent$/m.test(skill) || /^disable-model-invocation:/m.test(skill)) failures.push(`${name} agent skill must be model-invocable and named agent`);
+  if (/session_context|\/cruma:(board|memory)|skills\/(board|memory)/.test(skill)) failures.push(`${name} agent skill must not contain cloud session, board, or memory instructions`);
+  if (existsSync(join(plugin, "skills/agent/scripts"))) failures.push(`${name} agent skill must not ship installer scripts`);
+
+  const launcher = readFileSync(join(plugin, "mcp/launcher.mjs"), "utf8");
+  const minimumAgentVersion = /^export const MINIMUM_AGENT_VERSION = "(\d+\.\d+\.\d+)";$/m.exec(launcher)?.[1];
+  if (!minimumAgentVersion) failures.push(`${name} launcher must export its typed minimum agent version`);
+  else if (!skill.includes(minimumAgentVersion)) failures.push(`${name} skill must match the typed minimum agent version ${minimumAgentVersion}`);
+  else if (name === "cruma-io" && !readme.includes(`\`cruma-io\` needs agent ${minimumAgentVersion} or newer`)) failures.push(`README must state cruma-io's typed minimum agent version ${minimumAgentVersion}`);
+}
+const agent = skills.get("cruma-local");
+if (!/^## This plugin is retired: move to `cruma-io`$/m.test(agent.split("\n## ").slice(0, 2).join("\n## "))) failures.push("cruma-local agent skill must open with its retirement section");
+for (const command of ["claude plugin install cruma-io@cruma-plugin", "claude plugin uninstall cruma-local@cruma-plugin", "codex plugin add cruma-io@cruma-plugin", "codex plugin remove cruma-local@cruma-plugin"]) {
+  if (!agent.includes(`\`${command}\``)) failures.push(`cruma-local agent skill must give the migration command \`${command}\``);
 }
 
-const directorySkill = readFileSync(join(directory, "skills/agent/SKILL.md"), "utf8");
-if (!/^name: agent$/m.test(directorySkill) || /^disable-model-invocation:/m.test(directorySkill)) failures.push("cruma agent skill must be model-invocable and named agent");
+const directorySkill = skills.get("cruma-io");
+// The one plugin says what it runs: the local MCP server, attached to the running agent.
+if (!directorySkill.includes("`cruma mcp`") || !/local MCP server/.test(directorySkill)) failures.push("cruma-io agent skill must name its local MCP server (`cruma mcp`)");
 // A skill installs Cruma only with the three literal package-manager commands; any other install command, script pipe or download-and-run fails.
-failures.push(...installCommandFailures("cruma agent skill", directorySkill));
+failures.push(...installCommandFailures("cruma-io agent skill", directorySkill));
 failures.push(...installCommandFailures("cruma-local agent skill", agent));
-for (const command of allowedInstallCommands) if (!directorySkill.includes(`\`${command}\``)) failures.push(`cruma agent skill must give the install command \`${command}\``);
+for (const command of allowedInstallCommands) if (!directorySkill.includes(`\`${command}\``)) failures.push(`cruma-io agent skill must give the install command \`${command}\``);
 
 for (const name of ["board", "memory"]) {
   const file = join(cloud, `skills/${name}/SKILL.md`);
@@ -61,9 +67,15 @@ for (const name of ["board", "memory"]) {
 const cloudSkill = readFileSync(join(cloud, "skills/cloud/SKILL.md"), "utf8");
 if (!/^name: cloud$/m.test(cloudSkill) || /^disable-model-invocation:/m.test(cloudSkill)) failures.push("cruma-cloud cloud skill must be model-invocable");
 for (const [plugin, name] of [[directory, "agent"], [local, "agent"], [cloud, "cloud"], [cloud, "board"], [cloud, "memory"]]) {
-  if (/\|\s*(ba)?sh\b/.test(readFileSync(join(plugin, `skills/${name}/SKILL.md`), "utf8"))) failures.push(`${plugin.slice(root.length + 1)} ${name} skill pipes into a shell`);
+  const text = readFileSync(join(plugin, `skills/${name}/SKILL.md`), "utf8");
+  const where = `${plugin.slice(root.length + 1)} ${name} skill`;
+  if (/\|\s*(ba)?sh\b/.test(text)) failures.push(`${where} pipes into a shell`);
+  // Anonymous shares need no account: a share command never carries `--require-registered` by default. The
+  // flag may be named on its own, as the opt-in for the user's own account tunnel.
+  for (const [command] of text.matchAll(/`cruma (?:proxy http|serve)\b[^`]*`/g)) {
+    if (command.includes("--require-registered")) failures.push(`${where} gives ${command} with --require-registered as a share command; anonymous is the default`);
+  }
 }
-if (existsSync(join(local, "skills/agent/scripts"))) failures.push("cruma-local agent skill must not ship installer scripts");
 
 const hooks = json(cloud, "hooks/hooks.json").hooks;
 if (Object.keys(hooks).join() !== "SessionStart") failures.push("cruma-cloud hooks must declare only SessionStart");
@@ -74,7 +86,7 @@ if (hook?.command !== "node") failures.push("cruma-cloud hook command must be th
 if (!hookFile || !existsSync(join(cloud, hookFile))) failures.push("cruma-cloud must run one in-plugin SessionStart hook");
 else if (!readFileSync(join(cloud, hookFile), "utf8").includes('from "../mcp/launcher.mjs"')) failures.push("cruma-cloud hook must use its own launcher");
 
-for (const [plugin, name] of [[local, "cruma-local"], [cloud, "cruma-cloud"]]) {
+for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"], [cloud, "cruma-cloud"]]) {
   for (const entry of readdirSync(plugin, { recursive: true })) {
     if (!entry.endsWith(".mjs")) continue;
     const file = join(plugin, entry);

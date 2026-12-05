@@ -1,17 +1,50 @@
 # Cruma coding-agent plugins
 
-This marketplace has three plugins. All of them let a coding agent put a dev
-server port or a folder on a public Cruma URL. A tunnel makes the selected
-local service reachable by anyone, so the skills say exactly what they share;
-`cruma-io` takes a request that names the port or folder as the go-ahead and
-asks first only when the request leaves it out. The skill-only `cruma-io` plugin shares only from a
-signed-in Cruma account; `cruma-local`'s tools can also use an anonymous tunnel.
+`cruma-io` is the Cruma plugin: it lets a coding agent put a dev server port or
+a folder on a public Cruma URL, protect it, and manage your running Cruma.
+Shares are public unless you protect them. A plain share needs no account.
 
 | Plugin | What it is | Who it is for |
 | --- | --- | --- |
-| `cruma-io` | Skill only, command line only: no MCP server, no hooks, no scripts, and no step that adds one. Submitted to Anthropic's plugin directory. Sharing needs a coding agent with a shell on your own computer and a signed-in Cruma account. | Everyone; install this one from the directory |
-| `cruma-local` | The same skill plus a bundled local MCP server (`mcp/launcher.mjs` starts `cruma mcp`), for any harness that loads plugin MCP servers (for example Claude Code through `.mcp.json`, Codex through `mcp.json`). Never submitted to the directory. | People who want the tools from the first session, with no separate step to connect `cruma mcp` |
+| `cruma-io` | The plugin, listed as "Cruma": one `agent` skill plus a bundled local MCP server (`cruma mcp`) that attaches to your running Cruma app or agent, or starts a temporary anonymous session agent when none runs. Installs Cruma on request. | Everyone |
+| `cruma-local` | Retired, replaced by `cruma-io` (same MCP server). Its tools keep working; its skill tells you to switch. | Existing installs only: move to `cruma-io` (below) |
 | `cruma-cloud` | Optional hosted MCP server for your Cruma account. | People who ask about their plan, tunnels and sites |
+
+## Install
+
+Claude Code:
+
+```sh
+claude plugin marketplace add umbra-yurei/cruma-plugin
+claude plugin install cruma-io@cruma-plugin
+```
+
+Codex:
+
+```sh
+codex plugin marketplace add umbra-yurei/cruma-plugin
+codex plugin add cruma-io@cruma-plugin
+```
+
+Other skills-compatible agents (the skill only, without the bundled MCP server;
+it uses the `cruma` command line until a `cruma` MCP server is connected):
+
+```sh
+npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-io
+```
+
+### Moving from `cruma-local`
+
+`cruma-local` bundles the same `cruma` MCP server. Do not keep both: two
+`cruma` servers would answer.
+
+```sh
+claude plugin install cruma-io@cruma-plugin
+claude plugin uninstall cruma-local@cruma-plugin
+```
+
+Codex: `codex plugin add cruma-io@cruma-plugin`, then
+`codex plugin remove cruma-local@cruma-plugin`. Restart the session afterwards.
 
 ### Packaging
 
@@ -29,134 +62,43 @@ rejects unknown keys) and the Agent Plugins schema accept for it.
 
 Both `plugin.json` files of a plugin carry the same version.
 
-## The `cruma-io` plugin (skill only)
+## The `cruma-io` plugin
 
-Listed as "Cruma.io". Until 0.20.0 its id was `cruma` (listed as "Cruma"); Anthropic's directory
-turned that name down as too close to another, so it is `cruma-io` now (see below to move).
-
-```sh
-claude plugin marketplace add umbra-yurei/cruma-plugin
-claude plugin install cruma-io@cruma-plugin
-```
-
-The plugin directory holds only file types Anthropic's directory accepts from an
-unverified organization (Markdown, text, JSON, YAML, PNG/JPEG/GIF/WebP/ICO images,
-plus the license); `scripts/check-plugin.mjs` fails when another type appears, and
-its icon is `.claude-plugin/icon.png`.
-
-### What it does and needs
-
-`plugins/cruma-io/README.md` is the one description of this plugin: what it
-runs, fetches, sends and stores, what it needs (agent 1.0.24 or newer, a
-signed-in Cruma account, an agent with a shell on your own computer) and what it
-does not do. Its skill is `plugins/cruma-io/skills/agent/SKILL.md`. In short:
-it runs only commands written in the skill. The `cruma` commands it runs are `cruma --version`, `cruma auth status`, `cruma proxy http`, `cruma serve`, `cruma share list`, `cruma share stop` and `cruma tunnel list`. Besides `cruma`, the only commands it runs are the one install command (`brew`, `winget` or `npm`, after your yes), `uname -m`, `ls -d`, `Get-AppxPackage`, `open -a Cruma` and `curl -sS -o /dev/null -w '%{http_code}' <url>` (on Windows `curl.exe -sS -o NUL -w '%{http_code}' <url>`) to check that the public URL serves your share. The skill itself opens no token, key,
-credential file, keychain entry or environment variable, but the `cruma`
-commands use the Cruma sign-in stored on your computer (in the OS keychain, or
-in an owner-only file in the Cruma config folder where no keychain is
-reachable). For a password-protected share it asks you in chat for a username
-and password and passes them on the `cruma` command line, where other programs
-on your computer can see them; they appear in the conversation and the command
-the coding agent runs, which it may keep in its session history, so use a
-throwaway password. On Windows the install command accepts the Microsoft Store package and
-source agreements for you. It changes things on your computer: when you ask it to create something to share (a page, a docs folder) it writes those files in your project; when you ask, it adds the `PATH` line to your shell profile; it stops a share with `cruma share stop` when a running Cruma agent holds it, or by ending the `cruma proxy` or `cruma serve` process it started; and it may suggest, for you to run yourself, switching this computer to an unused tunnel or creating one (it never runs that).
-
-Codex and other skills-compatible agents can also use the `cruma-local` skill, which needs agent 1.0.19 or newer and whose plugin bundles the MCP server:
-`npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-local`
-(the repository holds two skills named `agent`, so the command names the plugin's
-directory).
-
-## The `cruma-local` plugin (bundled MCP server)
-
-```sh
-claude plugin install cruma-local@cruma-plugin
-codex plugin marketplace add umbra-yurei/cruma-plugin
-codex plugin add cruma-local@cruma-plugin
-```
-
-Its skill is `cruma-local:agent`. Codex reads `plugins/cruma-local/mcp.json`
-(Agent Plugins form: `node ${PLUGIN_ROOT}/mcp/cruma-mcp.mjs`); Claude Code reads
-`plugins/cruma-local/.mcp.json`. It asks for no sign-in.
-
-### Moving from `cruma` to `cruma-io` (0.20.0)
-
-The skill-only plugin's id changed from `cruma` to `cruma-io`; nothing else changed.
-An installed `cruma` stops getting updates, so swap it:
-
-```sh
-claude plugin uninstall cruma@cruma-plugin
-claude plugin marketplace update cruma-plugin
-claude plugin install cruma-io@cruma-plugin
-```
-
-Codex: `codex plugin remove cruma@cruma-plugin`, then `codex plugin add cruma-io@cruma-plugin`.
-A `cruma` MCP server you added yourself (`claude mcp add ... cruma -- cruma mcp`) keeps working in your agent,
-but since 0.21.0 the `cruma-io` skill no longer uses it (it is command line only); `cruma-local` bundles the tools.
-
-### Moving from the original bundled `cruma` plugin
-
-Before this split, `cruma` was the bundled-server plugin. That plugin is now
-`cruma-local`, with the same files and version line. If you installed the old
-one and want to keep the bundled server:
-
-```sh
-claude plugin uninstall cruma@cruma-plugin
-claude plugin marketplace update cruma-plugin
-claude plugin install cruma-local@cruma-plugin
-```
-
-Codex: `codex plugin remove cruma@cruma-plugin`, then
-`codex plugin add cruma-local@cruma-plugin`. The MCP tool names change from
-`mcp__plugin_cruma_cruma__*` to `mcp__plugin_cruma-local_cruma__*`. If you would
-rather use the skill-only plugin, install `cruma-io` instead: it works through the
-command line only and needs a signed-in Cruma account.
+Its skill is `plugins/cruma-io/skills/agent/SKILL.md` (`cruma-io:agent`).
+`cruma-io` needs agent 1.0.19 or newer.
 
 ### What the bundled server does
 
-The plugin connects a local MCP server named `cruma` (`plugins/cruma-local/.mcp.json` runs
-`node ${CLAUDE_PLUGIN_ROOT}/mcp/cruma-mcp.mjs`, a short launcher in this
-repository that needs Node.js). The launcher starts `cruma mcp` from the `cruma`
-installed on your machine (the macOS app, Homebrew, `/usr/local/bin`,
-`~/.local/bin`, the Windows Store alias, then `PATH`; the newest wins) with its
-own anonymous agent, and exposes nothing until Claude calls a tool that does.
-It passes `cruma mcp` only the environment variables named in
-`plugins/cruma-local/mcp/environment.mjs`, so a process the agent hosts for you (started with
-`upsert_process`) does not inherit the rest of your shell's environment, such as
-`NODE_ENV` or `GOPATH`: put what it needs in the process's own settings. It downloads nothing. When `cruma` is not installed, it points to
-https://cruma.io/#downloads and the MCP server fails to start and the skill falls
-back to `cruma proxy http <port> --json` for a port; a folder waits for the MCP
-tools. With the tools connected the skill never starts a Python or other file
-server and never runs `cruma serve` or `cruma proxy`. Every share has its own
-name and URL (`<name>.<your tunnel domain>`), the final message lists each one
-and what it serves, and the URLs end with the session (or earlier, when an
-anonymous tunnel reaches its time limit; the skill tells you how long is left).
+The plugin connects a local MCP server named `cruma`: Claude Code reads
+`plugins/cruma-io/.mcp.json` (`node ${CLAUDE_PLUGIN_ROOT}/mcp/cruma-mcp.mjs`),
+Codex reads `plugins/cruma-io/mcp.json` (`node ${PLUGIN_ROOT}/mcp/cruma-mcp.mjs`).
+The launcher needs Node.js. It starts `cruma mcp --origin plugin` from the
+`cruma` installed on your machine (Cruma Preview first, then the macOS app,
+Homebrew, `/usr/local/bin`, `~/.local/bin`, the Windows Store alias, then
+`PATH`; the newest wins). `cruma mcp` attaches to your running Cruma agent
+through its local socket, so the coding agent works on that agent's sites,
+routes, middlewares and auth, processes, firewall/WAF rules, request recording
+and config; with no agent running it starts a temporary anonymous session
+agent. It exposes nothing until the coding agent calls a tool that does.
 
-For anything beyond sharing one port or folder (sign-in, IP filters, WAF rules,
-custom domains, routing), the skill does not guess: it reads what Cruma says
-about itself first (the agent's `cruma://about` and config model reference,
-then the docs at [cruma.io](https://cruma.io/llms.txt) as Markdown, then
-`cruma <command> --help`) and uses the tool they point to. Before it exposes
-something that looks private (an admin UI, a database tool, internal docs,
-credentials) it asks whether to protect it and suggests a password. Sign-in
-with a Cruma account needs no setup (optionally limited to emails, email
-domains or one organization); Google or another provider needs one configured
-on your own Cruma, otherwise the skill offers a password or a Cruma sign-in.
+The launcher passes `cruma mcp` only the environment variables named in
+`plugins/cruma-io/mcp/environment.mjs`, so a process the agent hosts for you
+(`upsert_process`) does not inherit the rest of your shell's environment. It
+downloads nothing: when no `cruma` is installed it prints where to get it and
+exits, and the skill offers to install Cruma with one fixed command
+(`brew install --cask umbra-yurei/brew/cruma`, the Microsoft Store `winget`
+line, or `npm install --global cruma`), run only after you say yes, never with
+sudo. The tools connect after `/mcp` reconnect or a session restart; until
+then the skill shares with `cruma proxy http <port> --json` or
+`cruma serve <folder> --json`, anonymously unless you want your own account's
+tunnel.
 
-When a signed-in Cruma of yours is running (the desktop app or a headless agent
-with tunnel credentials), the skill asks once, before the first share, whether
-to use it or a temporary anonymous tunnel, and keeps your answer for the
-session. With no such agent running, or where it cannot ask, it uses the
-temporary tunnel without a question and says so.
-
-To work on your own running Cruma (the desktop app or a headless agent: its
-sites, routes, processes and logs) instead of the temporary session tunnel,
-ask for it; the skill lists your running agents and asks before switching to
-one.
-
-Ask to expose a local service, for example: “Expose my dev
-server on port 3000.” The skill checks for the agent (and points you to
-https://cruma.io/#downloads when it is missing), asks for confirmation before making anything public, and
-reports the public URL.
+For anything beyond a plain share, the skill reads what Cruma says about itself
+first (`cruma://about`, the config model reference, the glossary, then the docs
+at [cruma.io/llms.txt](https://cruma.io/llms.txt) and the book as Markdown) and
+uses the tool they point to. It asks before protecting or exposing something
+that looks private, before switching to another of your agents, and before
+saving a change to your agent's config.
 
 ### When Claude Code suggests the plugin
 
@@ -182,8 +124,8 @@ session-start notice.
 `cruma-cloud` is a second plugin in this marketplace. It holds one MCP server,
 Cruma's hosted `https://mcp.cruma.io/mcp`, for questions about your Cruma
 account: your plan, the tunnels and sites on the account, and the other
-services it lists. Its first use opens your browser to sign in. Neither `cruma` nor `cruma-local`
-includes it, so local tunnels never ask you to sign in.
+services it lists. Its first use opens your browser to sign in. `cruma-io` does not include it,
+so local tunnels never ask you to sign in.
 
 ```sh
 claude plugin install cruma-cloud@cruma-plugin   # Claude Code
@@ -242,7 +184,7 @@ The plugin and the `cruma` agent update separately; updating one does not
 change the other.
 
 - **The plugin** (this skill): `claude plugin marketplace update cruma-plugin`,
-  then `claude plugin update cruma-io@cruma-plugin` (or `cruma-local@cruma-plugin`), and restart Claude Code.
+  then `claude plugin update cruma-io@cruma-plugin`, and restart Claude Code.
   Installed copies only update when `version` in `.claude-plugin/plugin.json` changes
   (the Codex manifest `plugin.json` must match; the marketplace entry carries none),
   so every change to the plugin bumps it. `node scripts/check-plugin.mjs` enforces this.
@@ -257,10 +199,9 @@ change the other.
   | Desktop app from cruma.io (macOS) | download the current app from https://cruma.io yourself and replace `Cruma.app` |
   | Microsoft Store (Windows) | update Cruma in Microsoft Store |
 
-  The skills install and upgrade nothing themselves: a missing agent is sent to
-  https://cruma.io/#downloads, and an installed one is upgraded by you, the way
-  it was installed. They read the build flavour from `cruma --version --json`.
-  The `cruma-local` skill needs agent 1.0.19 or newer. It checks `cruma --version`, and with
+  The skills upgrade nothing themselves: an installed agent is upgraded by you,
+  the way it was installed. They read the build flavour from `cruma --version --json`.
+  The skill checks `cruma --version`, and with
   the MCP tools connected it mentions a newer stable release once, from the
   `version` block of `get_runtime_summary`. Restart Claude Code after
   upgrading so the MCP server starts the new agent.
@@ -272,7 +213,7 @@ CI (`.github/workflows/validate.yml`) runs these, and a change is accepted on th
 | Check | What it proves |
 | --- | --- |
 | `claude plugin validate --strict` (pinned) | each plugin and the root marketplace are valid |
-| `node scripts/check-plugin.mjs` | `cruma-local`'s manifests declare only `cruma` and run the in-plugin launcher; the typed `MINIMUM_AGENT_VERSION` matches the skill and README; icons are valid; skill names match their directories; both `plugin.json` versions agree; a skill shows no install command outside the fixed allow-list in `scripts/install-commands.mjs` |
+| `node scripts/check-plugin.mjs` | `cruma-io`'s and `cruma-local`'s manifests declare only `cruma` and run the in-plugin launcher; each launcher's typed `MINIMUM_AGENT_VERSION` matches its skill (and cruma-io's the README); the cruma-io skill names its local MCP server and the three install commands; no skill gives a share command with `--require-registered` by default; cruma-local's skill opens with its migration commands; icons are valid; skill names match their directories; both `plugin.json` versions agree; a skill shows no install command outside the fixed allow-list in `scripts/install-commands.mjs` |
 | `node scripts/check-version-bump.mjs` | a changed plugin carries a version bump |
-| `node scripts/check-codex.mjs` | the pinned Codex CLI installs the marketplace and each plugin at its `plugin.json` version, lists every skill, resolves the `mcp.json` servers, and every manifest validates against its agent-plugins.org schema; the CLI is installed into `.check-work/tools` (ignored by git) on first use |
+| `node scripts/check-codex.mjs` | the pinned Codex CLI installs the marketplace and each plugin (cruma-io with cruma-cloud, and the retired cruma-local on its own, since both bundle `cruma`) at its `plugin.json` version, lists every skill, resolves the `mcp.json` servers, and every manifest validates against its agent-plugins.org schema; the CLI is installed into `.check-work/tools` (ignored by git) on first use |
 | `node --test mcp/cruma-mcp.test.mjs` | the launcher passes `cruma mcp` and `cruma agent-context` only the environment variables named in `mcp/environment.mjs`, and the hook's note is empty whenever no agent answers or `agent-context` fails |

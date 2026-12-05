@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { FORWARDED_NAMES, LAUNCHER_FLAG, buildEnvironment } from "../plugins/cruma-local/mcp/environment.mjs";
-import { ORIGIN_ARGS, candidatePaths, launch } from "../plugins/cruma-local/mcp/launcher.mjs";
+import { FORWARDED_NAMES, LAUNCHER_FLAG, buildEnvironment } from "../plugins/cruma-io/mcp/environment.mjs";
+import { ORIGIN_ARGS, candidatePaths, launch } from "../plugins/cruma-io/mcp/launcher.mjs";
 import { AGENT_CONTEXT_TIMEOUT_MS, sessionNote } from "../plugins/cruma-cloud/mcp/launcher.mjs";
 import { LAUNCHER_FLAG as CLOUD_LAUNCHER_FLAG, buildEnvironment as buildCloudEnvironment } from "../plugins/cruma-cloud/mcp/environment.mjs";
 
@@ -40,6 +40,7 @@ test("buildEnvironment lists exact names, never prefixes", () => {
 
 test("plugin entries read only named environment values", () => {
   for (const file of [
+    "../plugins/cruma-io/mcp/cruma-mcp.mjs",
     "../plugins/cruma-local/mcp/cruma-mcp.mjs",
     "../plugins/cruma-cloud/hooks/session-context.mjs",
   ]) {
@@ -128,11 +129,13 @@ function startedArgs(version) {
 }
 
 test("the launcher hands `cruma mcp` the fixed origin flag, and the configs pass the launcher no arguments", () => {
-  for (const [file, key] of [[".mcp.json", "cruma"], ["mcp.json", "cruma"]]) {
-    const parsed = JSON.parse(readFileSync(new URL(`../plugins/cruma-local/${file}`, import.meta.url), "utf8"));
-    const args = (parsed.mcpServers ?? parsed)[key].args;
-    assert.equal(args.length, 1, `${file} passes only the launcher file`);
-    assert.match(args[0], /\/mcp\/cruma-mcp\.mjs$/);
+  for (const plugin of ["cruma-io", "cruma-local"]) {
+    for (const [file, key] of [[".mcp.json", "cruma"], ["mcp.json", "cruma"]]) {
+      const parsed = JSON.parse(readFileSync(new URL(`../plugins/${plugin}/${file}`, import.meta.url), "utf8"));
+      const args = (parsed.mcpServers ?? parsed)[key].args;
+      assert.equal(args.length, 1, `${plugin}/${file} passes only the launcher file`);
+      assert.match(args[0], /\/mcp\/cruma-mcp\.mjs$/);
+    }
   }
   assert.deepEqual(ORIGIN_ARGS, ["--origin", "plugin"]);
   assert.deepEqual(startedArgs("1.0.18"), [["mcp", "--origin", "plugin"]]);
