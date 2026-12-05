@@ -172,6 +172,12 @@ On the user's own agent, after they agreed to the switch:
 - **Reading** is free: `get_health_summary`, `get_site_summary`,
   `get_proxy_routes`, `probe_route`, `get_process_logs`,
   `list_recorded_requests`.
+- **Recorded requests are redacted.** Credential headers (`Authorization`,
+  `Proxy-Authorization`, `Cookie`, `Set-Cookie`, API-key, token, secret and
+  password headers) and credential query parameters (`token`, `access_token`,
+  `key`, `password`, `sig`, …) show only their scheme and length, such as
+  `Basic ‹redacted, 24 chars›`. The raw value is never returned; do not ask the
+  user for it. To check a login, compare scheme and length, or the status.
 - **Changes** apply to the running agent and are gone when it restarts. Say so.
 - **Permanent changes** need `persist: true`, and the agent refuses it unless
   the user turned on "Let them save changes"
