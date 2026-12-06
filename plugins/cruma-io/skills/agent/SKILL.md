@@ -65,8 +65,8 @@ run `cruma serve` or `cruma proxy`: they would start a second agent.
 session agent. Never offer sign-in as a precondition for a plain share.
 
 Offer sign-in only when the request needs it: a registered or persistent
-tunnel of their own, Sign in with Cruma limited to an `organization`, or a
-custom domain. The user signs in themselves (`cruma auth login --yes`, or in
+tunnel of their own, Sign in with Cruma (any `sign_in` access), or a custom
+domain. The user signs in themselves (`cruma auth login --yes`, or in
 the desktop app); never run sign-in for them.
 
 When a result's `account.state` is `anonymous`, tell the time limit **once**,
@@ -81,7 +81,7 @@ before you call it.
 | --- | --- |
 | A plain share of a port or folder | `expose_local_port` / `expose_local_directory` with a `name` |
 | Password protection | `access` with a password on the expose call; on an existing site a `basic_auth` middleware through `upsert_frontend` (read `middleware_model`) |
-| Sign in with Cruma | `access: {type: sign_in}` on the expose call; narrow with `emails`, `email_domains`, `organization` |
+| Sign in with Cruma (signed-in agent only) | `access: {type: sign_in}` on the expose call; narrow with `emails`, `email_domains`, `organization` |
 | IP allowlist | `access` with allowed networks on the expose call |
 | "Show me the last requests" | `set_request_recording`, then `list_recorded_requests` / `inspect_recorded_request` |
 | An app that is not running yet | `upsert_process`, then `upsert_frontend` with `process_id` |
@@ -223,9 +223,9 @@ expose first. If the user already asked for protection, do not ask again.
 - **Sign in with Cruma:** `access` `{"type": "sign_in"}`, one call and nothing
   else; never build it with `upsert_frontend` or rules. "Only people at
   example.com" is `{"type": "sign_in", "email_domains": ["example.com"]}`.
-  `organization` needs the agent signed in to Cruma: on an anonymous agent the
-  call fails with a typed error, so say so and offer sign-in, `email_domains`
-  or a password.
+  Sign in with Cruma needs the agent signed in to Cruma: on an anonymous agent
+  the call fails with the typed error `sign_in_account_required`, so say so and
+  offer the user to sign in, or a password or an IP allowlist instead.
 - **Google, GitHub or another provider:** an `oauth2` middleware through
   `upsert_frontend` referencing a provider the user's agent already has (find
   it with `get_runtime_inventory` `full: true`, `sections: ["frontends"]`).

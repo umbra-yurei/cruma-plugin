@@ -251,9 +251,10 @@ expose first. If the user already asked for protection, do not ask again.
   `{"type": "sign_in"}`; "only people at example.com" is
   `{"type": "sign_in", "email_domains": ["example.com"]}`. Narrow it with
   `emails`, `email_domains` and one `organization`; none of them means any
-  verified Cruma account. `organization` needs the agent itself signed in to
-  Cruma: on an anonymous agent the call fails with a typed error, so say so and
-  offer `email_domains` or a password. The policy ends with the share. Only when
+  verified Cruma account. Sign-in needs the agent itself signed in to Cruma: on
+  an anonymous agent the call fails with the typed error
+  `sign_in_account_required`, so say so and offer sign-in, a password or an IP
+  allowlist. The policy ends with the share. Only when
   the tool schema has no `sign_in` type (an older agent) say the agent needs
   updating; do not rebuild it by hand.
 - Sign-in with Google, GitHub or another provider: `sign_in` does not cover it.
