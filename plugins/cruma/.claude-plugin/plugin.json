@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "cruma",
   "displayName": "Cruma (retired)",
-  "version": "0.19.4",
+  "version": "0.19.5",
   "description": "Retired: update the marketplace, install `cruma-io`, then uninstall this plugin. This plugin has no MCP server.",
   "author": {
     "name": "Cruma.io"

@@ -147,15 +147,18 @@ if (git("rev-parse", "--is-shallow-repository") === "true") {
 }
 
 const retiredAliases = [
-  ["cruma", retired, "claude plugin uninstall cruma@cruma-plugin"],
-  ["cruma-local", local, "claude plugin uninstall cruma-local@cruma-plugin"],
+  ["cruma", retired, "claude plugin uninstall cruma@cruma-plugin", "codex plugin remove cruma@cruma-plugin"],
+  ["cruma-local", local, "claude plugin uninstall cruma-local@cruma-plugin", "codex plugin remove cruma-local@cruma-plugin"],
 ];
-for (const [name, plugin, uninstall] of retiredAliases) {
+for (const [name, plugin, claudeUninstall, codexRemove] of retiredAliases) {
   const skill = readFileSync(join(plugin, "skills/agent/SKILL.md"), "utf8");
   const description = marketplace.plugins.find((entry) => entry.name === name)?.description ?? "";
-  for (const command of ["claude plugin marketplace update cruma-plugin", "claude plugin install cruma-io@cruma-plugin", uninstall]) {
+  for (const command of ["claude plugin marketplace update cruma-plugin", "claude plugin install cruma-io@cruma-plugin", claudeUninstall]) {
     if (!skill.includes(`\`${command}\``)) failures.push(`${name} retirement skill must give the migration command \`${command}\``);
     if (!description.includes(`\`${command}\``)) failures.push(`marketplace ${name} retirement description must give the migration command \`${command}\``);
+  }
+  for (const command of ["codex plugin add cruma-io@cruma-plugin", codexRemove]) {
+    if (!skill.includes(`\`${command}\``)) failures.push(`${name} retirement skill must give the migration command \`${command}\``);
   }
   if (marketplace.plugins.find((entry) => entry.name === name)?.relevance) failures.push(`marketplace ${name} entry must not carry relevance; retired aliases are not suggested`);
 }
