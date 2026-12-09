@@ -11,7 +11,8 @@ description: Use Cruma to put local things on a public HTTPS URL and manage them
 local MCP server and its skill. Once per session, tell the user and give them
 the commands to switch, for them to run:
 
-- Claude Code: `claude plugin install cruma-io@cruma-plugin`, then
+- Claude Code: `claude plugin marketplace update cruma-plugin`, then
+  `claude plugin install cruma-io@cruma-plugin`, then
   `claude plugin uninstall cruma-local@cruma-plugin`, and restart the session.
 - Codex: `codex plugin add cruma-io@cruma-plugin`, then
   `codex plugin remove cruma-local@cruma-plugin`.

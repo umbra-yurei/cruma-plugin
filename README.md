@@ -7,6 +7,7 @@ Shares are public unless you protect them. A plain share needs no account.
 | Plugin | What it is | Who it is for |
 | --- | --- | --- |
 | `cruma-io` | The plugin, listed as "Cruma": one `agent` skill plus a bundled local MCP server (`cruma mcp`) that attaches to your running Cruma app or agent, or starts a temporary anonymous session agent when none runs. Installs Cruma on request. | Everyone |
+| `cruma` | Retired skill-only name. Its skill tells existing installs how to move to `cruma-io`; it has no MCP server. | Existing installs only: move to `cruma-io` (below) |
 | `cruma-local` | Retired, replaced by `cruma-io` (same MCP server). Its tools keep working; its skill tells you to switch. | Existing installs only: move to `cruma-io` (below) |
 | `cruma-cloud` | Optional hosted MCP server for your Cruma account. | People who ask about their plan, tunnels and sites |
 
@@ -33,12 +34,23 @@ it uses the `cruma` command line until a `cruma` MCP server is connected):
 npx skills add https://github.com/umbra-yurei/cruma-plugin/tree/main/plugins/cruma-io
 ```
 
-### Moving from `cruma-local`
+### Moving from `cruma` or `cruma-local`
 
-`cruma-local` bundles the same `cruma` MCP server. Do not keep both: two
+First update the marketplace so the retired entry is available. If the installed
+name is `cruma`, run:
+
+```sh
+claude plugin marketplace update cruma-plugin
+claude plugin install cruma-io@cruma-plugin
+claude plugin uninstall cruma@cruma-plugin
+```
+
+If the installed name is `cruma-local`, it bundles the same `cruma` MCP server.
+Do not keep both: two
 `cruma` servers would answer.
 
 ```sh
+claude plugin marketplace update cruma-plugin
 claude plugin install cruma-io@cruma-plugin
 claude plugin uninstall cruma-local@cruma-plugin
 ```
@@ -213,7 +225,7 @@ CI (`.github/workflows/validate.yml`) runs these, and a change is accepted on th
 | Check | What it proves |
 | --- | --- |
 | `claude plugin validate --strict` (pinned) | each plugin and the root marketplace are valid |
-| `node scripts/check-plugin.mjs` | `cruma-io`'s and `cruma-local`'s manifests declare only `cruma` and run the in-plugin launcher; each launcher's typed `MINIMUM_AGENT_VERSION` matches its skill (and cruma-io's the README); the cruma-io skill names its local MCP server and the three install commands; no skill gives a share command with `--require-registered` by default; cruma-local's skill opens with its migration commands; icons are valid; skill names match their directories; both `plugin.json` versions agree; a skill shows no install command outside the fixed allow-list in `scripts/install-commands.mjs` |
+| `node scripts/check-plugin.mjs` | every name ever published in marketplace history remains present; retired aliases give the complete migration commands and `cruma` remains skill-only; `cruma-io`'s and `cruma-local`'s manifests declare only `cruma` and run the in-plugin launcher; each launcher's typed `MINIMUM_AGENT_VERSION` matches its skill (and cruma-io's the README); icons and versions are valid; install commands stay inside the fixed allow-list in `scripts/install-commands.mjs` |
 | `node scripts/check-version-bump.mjs` | a changed plugin carries a version bump |
-| `node scripts/check-codex.mjs` | the pinned Codex CLI installs the marketplace and each plugin (cruma-io with cruma-cloud, and the retired cruma-local on its own, since both bundle `cruma`) at its `plugin.json` version, lists every skill, resolves the `mcp.json` servers, and every manifest validates against its agent-plugins.org schema; the CLI is installed into `.check-work/tools` (ignored by git) on first use |
+| `node scripts/check-codex.mjs` | the pinned Codex CLI installs every marketplace plugin (MCP-bearing aliases in separate sets) at its `plugin.json` version, lists every skill, resolves the declared `mcp.json` servers, and validates every manifest against its agent-plugins.org schema; the CLI is installed into `.check-work/tools` (ignored by git) on first use |
 | `node --test mcp/cruma-mcp.test.mjs` | the launcher passes `cruma mcp` and `cruma agent-context` only the environment variables named in `mcp/environment.mjs`, and the hook's note is empty whenever no agent answers or `agent-context` fails |
