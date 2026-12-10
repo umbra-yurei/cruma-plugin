@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cruma",
+  "version": "0.19.5",
+  "description": "Retired: install `cruma-io` and remove this plugin. This plugin has no MCP server.",
+  "author": {
+    "name": "Cruma.io"
+  },
+  "homepage": "https://cruma.io",
+  "repository": "https://github.com/umbra-yurei/cruma-plugin",
+  "license": "MIT",
+  "keywords": [
+    "tunnels",
+    "development"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cruma (retired)",
+        "shortDescription": "Retired: install cruma-io instead",
+        "longDescription": "Retired: install `cruma-io` and remove this plugin. This plugin has no MCP server.",
+        "developerName": "Cruma.io",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "defaultPrompt": [
+          "Move this retired Cruma plugin to cruma-io."
+        ],
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

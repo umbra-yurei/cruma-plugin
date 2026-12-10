@@ -22,6 +22,7 @@ jobs:
       - run: npx -y @anthropic-ai/claude-code@2.1.317 --version
       - run: npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma-io
       - run: npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma-local
+      - run: npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma
       - run: npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict plugins/cruma-cloud
       - run: npx -y @anthropic-ai/claude-code@2.1.317 plugin validate --strict .
       - run: node scripts/check-plugin.mjs

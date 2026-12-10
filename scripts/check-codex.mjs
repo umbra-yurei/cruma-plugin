@@ -41,7 +41,7 @@ for (const { name } of marketplace.plugins) {
 // 2. What the pinned Codex resolves from a local install of the marketplace. cruma-io and the retired
 // cruma-local both declare the `cruma` server and are never installed together (the second would replace
 // the first), so each install set gets its own throwaway CODEX_HOME.
-const INSTALL_SETS = [["cruma-io", "cruma-cloud"], ["cruma-local"]];
+const INSTALL_SETS = [["cruma-io", "cruma-cloud"], ["cruma-local"], ["cruma"]];
 const listedPlugins = marketplace.plugins.map(({ name }) => name).sort();
 if (INSTALL_SETS.flat().sort().join() !== listedPlugins.join()) failures.push(`check-codex install sets [${INSTALL_SETS.flat().join(", ")}] must cover the marketplace's plugins [${listedPlugins.join(", ")}] once each`);
 let version = "";

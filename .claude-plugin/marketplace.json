@@ -7,6 +7,13 @@
   },
   "plugins": [
     {
+      "name": "cruma",
+      "source": "./plugins/cruma",
+      "description": "Retired: replaced by the `cruma-io` plugin. Update the marketplace, install `cruma-io`, then uninstall this plugin (`claude plugin marketplace update cruma-plugin`, `claude plugin install cruma-io@cruma-plugin`, `claude plugin uninstall cruma@cruma-plugin`). This retired plugin has no MCP server.",
+      "homepage": "https://cruma.io",
+      "repository": "https://github.com/umbra-yurei/cruma-plugin"
+    },
+    {
       "name": "cruma-io",
       "source": "./plugins/cruma-io",
       "description": "Cruma for coding agents: put a dev server port or a folder on a public HTTPS URL, protect it, and manage your running Cruma. The plugin runs a local MCP server (`cruma mcp`, started from the `cruma` installed on your computer) that attaches to your running Cruma app or agent, so the coding agent can change its sites, routes, middlewares and auth, processes, firewall/WAF rules, request recording and config; when no Cruma agent runs, it starts a temporary anonymous one. Shares are public unless you protect them (password, IP allowlist or Sign in with Cruma). Anonymous shares need no account. When Cruma is missing, it installs it on request: one fixed Homebrew, winget or npm command, run only after you say yes.",
@@ -34,7 +41,7 @@
     {
       "name": "cruma-local",
       "source": "./plugins/cruma-local",
-      "description": "Retired: replaced by the `cruma-io` plugin, which bundles the same local MCP server. Install `cruma-io` and uninstall this one (`claude plugin install cruma-io@cruma-plugin`, then `claude plugin uninstall cruma-local@cruma-plugin`); do not keep both, or two `cruma` servers answer. Its tools keep working until you switch.",
+      "description": "Retired: replaced by the `cruma-io` plugin, which bundles the same local MCP server. Update the marketplace, install `cruma-io`, then uninstall this one (`claude plugin marketplace update cruma-plugin`, `claude plugin install cruma-io@cruma-plugin`, `claude plugin uninstall cruma-local@cruma-plugin`); do not keep both, or two `cruma` servers answer. Its tools keep working until you switch.",
       "homepage": "https://cruma.io",
       "repository": "https://github.com/umbra-yurei/cruma-plugin"
     },

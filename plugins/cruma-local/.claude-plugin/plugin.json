@@ -2,8 +2,8 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "cruma-local",
   "displayName": "Cruma Local (retired)",
-  "version": "0.19.1",
-  "description": "Retired: replaced by the `cruma-io` plugin, which bundles the same local MCP server. Install `cruma-io` and uninstall this one (`claude plugin install cruma-io@cruma-plugin`, then `claude plugin uninstall cruma-local@cruma-plugin`); do not keep both, or two `cruma` servers answer. Its tools keep working until you switch.",
+  "version": "0.19.2",
+  "description": "Retired: replaced by the `cruma-io` plugin. Update the marketplace, install `cruma-io`, then uninstall this one (`claude plugin marketplace update cruma-plugin`, `claude plugin install cruma-io@cruma-plugin`, `claude plugin uninstall cruma-local@cruma-plugin`); do not keep both, or two `cruma` servers answer. Its tools keep working until you switch.",
   "author": {
     "name": "Cruma.io"
   },
