@@ -8,7 +8,6 @@ Shares are public unless you protect them. A plain share needs no account.
 | --- | --- | --- |
 | `cruma-io` | The plugin, listed as "Cruma": one `agent` skill plus a bundled local MCP server (`cruma mcp`) that attaches to your running Cruma app or agent, or starts a temporary anonymous session agent when none runs. Installs Cruma on request. | Everyone |
 | `cruma` | Retired skill-only name. Its skill tells existing installs how to move to `cruma-io`; it has no MCP server. | Existing installs only: move to `cruma-io` (below) |
-| `cruma-local` | Retired, replaced by `cruma-io` (same MCP server). Its tools keep working; its skill tells you to switch. | Existing installs only: move to `cruma-io` (below) |
 | `cruma-cloud` | Optional hosted MCP server for your Cruma account. | People who ask about their plan, tunnels and sites |
 
 ## Install
@@ -45,18 +44,12 @@ claude plugin install cruma-io@cruma-plugin
 claude plugin uninstall cruma@cruma-plugin
 ```
 
-If the installed name is `cruma-local`, it bundles the same `cruma` MCP server.
-Do not keep both: two
-`cruma` servers would answer.
-
-```sh
-claude plugin marketplace update cruma-plugin
-claude plugin install cruma-io@cruma-plugin
-claude plugin uninstall cruma-local@cruma-plugin
-```
-
-Codex: `codex plugin add cruma-io@cruma-plugin`, then
-`codex plugin remove cruma-local@cruma-plugin`. Restart the session afterwards.
+`cruma-local` is retired and not offered. Claude Code moves an existing install
+to `cruma-io` at the first session start after the marketplace updates.
+Otherwise, and in Codex, run `claude plugin install cruma-io@cruma-plugin` and
+`claude plugin uninstall cruma-local@cruma-plugin`, or
+`codex plugin add cruma-io@cruma-plugin` and
+`codex plugin remove cruma-local@cruma-plugin`.
 
 ### Packaging
 
@@ -225,7 +218,8 @@ CI (`.github/workflows/validate.yml`) runs these, and a change is accepted on th
 | Check | What it proves |
 | --- | --- |
 | `claude plugin validate --strict` (pinned) | each plugin and the root marketplace are valid |
-| `node scripts/check-plugin.mjs` | every name ever published in marketplace history remains present; retired aliases give the complete migration commands and `cruma` remains skill-only; `cruma-io`'s and `cruma-local`'s manifests declare only `cruma` and run the in-plugin launcher; each launcher's typed `MINIMUM_AGENT_VERSION` matches its skill (and cruma-io's the README); icons and versions are valid; install commands stay inside the fixed allow-list in `scripts/install-commands.mjs` |
+| `node scripts/check-plugin.mjs` | every name ever published in marketplace history stays listed or is a key in the marketplace's `renames`; a renamed name is not listed and points at a listed plugin (`cruma-local` → `cruma-io`); retired aliases give the complete migration commands and `cruma` remains skill-only; `cruma-io`'s manifests declare only `cruma` and run the in-plugin launcher; the launcher's typed `MINIMUM_AGENT_VERSION` matches its skill (and cruma-io's the README); icons and versions are valid; install commands stay inside the fixed allow-list in `scripts/install-commands.mjs` |
 | `node scripts/check-version-bump.mjs` | a changed plugin carries a version bump |
+| `node scripts/check-renames.mjs` | with the pinned Claude Code (installed into `.check-work/claude-tools`), an install of each renamed name from the last revision that listed it moves to the rename's target at the next session start, and a new install of the old name is refused |
 | `node scripts/check-codex.mjs` | the pinned Codex CLI installs every marketplace plugin (MCP-bearing aliases in separate sets) at its `plugin.json` version, lists every skill, resolves the declared `mcp.json` servers, and validates every manifest against its agent-plugins.org schema; the CLI is installed into `.check-work/tools` (ignored by git) on first use |
 | `node --test mcp/cruma-mcp.test.mjs` | the launcher passes `cruma mcp` and `cruma agent-context` only the environment variables named in `mcp/environment.mjs`, and the hook's note is empty whenever no agent answers or `agent-context` fails |
