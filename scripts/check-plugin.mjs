@@ -6,7 +6,6 @@ import { allowedInstallCommands, installCommandFailures } from "./install-comman
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "plugins/cruma-io");
-const local = join(root, "plugins/cruma-local");
 const cloud = join(root, "plugins/cruma-cloud");
 const retired = join(root, "plugins/cruma");
 const failures = [];
@@ -23,11 +22,11 @@ function validIcon(file) {
   return width === height && width >= 512 && width <= 2048 && statSync(file).size < 2_000_000;
 }
 
-// cruma-io and cruma-local each bundle the local MCP server: both manifests declare only `cruma`, run the
-// same in-plugin Node launcher, and pass it only the launcher file (the launcher owns the origin arguments).
+// cruma-io bundles the local MCP server: both manifests declare only `cruma`, run the same in-plugin
+// Node launcher, and pass it only the launcher file (the launcher owns the origin arguments).
 const readme = readFileSync(join(root, "README.md"), "utf8");
 const skills = new Map();
-for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"]]) {
+for (const [plugin, name] of [[directory, "cruma-io"]]) {
   const claude = json(plugin, ".mcp.json");
   const codex = json(plugin, "mcp.json").mcpServers;
   if (Object.keys(claude).join() !== "cruma" || Object.keys(codex).join() !== "cruma") failures.push(`${name} manifests must declare only \`cruma\``);
@@ -48,18 +47,11 @@ for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"]]) 
   else if (!skill.includes(minimumAgentVersion)) failures.push(`${name} skill must match the typed minimum agent version ${minimumAgentVersion}`);
   else if (name === "cruma-io" && !readme.includes(`\`cruma-io\` needs agent ${minimumAgentVersion} or newer`)) failures.push(`README must state cruma-io's typed minimum agent version ${minimumAgentVersion}`);
 }
-const agent = skills.get("cruma-local");
-if (!/^## This plugin is retired: move to `cruma-io`$/m.test(agent.split("\n## ").slice(0, 2).join("\n## "))) failures.push("cruma-local agent skill must open with its retirement section");
-for (const command of ["claude plugin marketplace update cruma-plugin", "claude plugin install cruma-io@cruma-plugin", "claude plugin uninstall cruma-local@cruma-plugin", "codex plugin add cruma-io@cruma-plugin", "codex plugin remove cruma-local@cruma-plugin"]) {
-  if (!agent.includes(`\`${command}\``)) failures.push(`cruma-local agent skill must give the migration command \`${command}\``);
-}
-
 const directorySkill = skills.get("cruma-io");
 // The one plugin says what it runs: the local MCP server, attached to the running agent.
 if (!directorySkill.includes("`cruma mcp`") || !/local MCP server/.test(directorySkill)) failures.push("cruma-io agent skill must name its local MCP server (`cruma mcp`)");
 // A skill installs Cruma only with the three literal package-manager commands; any other install command, script pipe or download-and-run fails.
 failures.push(...installCommandFailures("cruma-io agent skill", directorySkill));
-failures.push(...installCommandFailures("cruma-local agent skill", agent));
 for (const command of allowedInstallCommands) if (!directorySkill.includes(`\`${command}\``)) failures.push(`cruma-io agent skill must give the install command \`${command}\``);
 
 for (const name of ["board", "memory"]) {
@@ -70,7 +62,7 @@ for (const name of ["board", "memory"]) {
 }
 const cloudSkill = readFileSync(join(cloud, "skills/cloud/SKILL.md"), "utf8");
 if (!/^name: cloud$/m.test(cloudSkill) || /^disable-model-invocation:/m.test(cloudSkill)) failures.push("cruma-cloud cloud skill must be model-invocable");
-for (const [plugin, name] of [[directory, "agent"], [local, "agent"], [cloud, "cloud"], [cloud, "board"], [cloud, "memory"]]) {
+for (const [plugin, name] of [[directory, "agent"], [cloud, "cloud"], [cloud, "board"], [cloud, "memory"]]) {
   const text = readFileSync(join(plugin, `skills/${name}/SKILL.md`), "utf8");
   const where = `${plugin.slice(root.length + 1)} ${name} skill`;
   if (/\|\s*(ba)?sh\b/.test(text)) failures.push(`${where} pipes into a shell`);
@@ -90,7 +82,7 @@ if (hook?.command !== "node") failures.push("cruma-cloud hook command must be th
 if (!hookFile || !existsSync(join(cloud, hookFile))) failures.push("cruma-cloud must run one in-plugin SessionStart hook");
 else if (!readFileSync(join(cloud, hookFile), "utf8").includes('from "../mcp/launcher.mjs"')) failures.push("cruma-cloud hook must use its own launcher");
 
-for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"], [cloud, "cruma-cloud"], [retired, "cruma"]]) {
+for (const [plugin, name] of [[directory, "cruma-io"], [cloud, "cruma-cloud"], [retired, "cruma"]]) {
   for (const entry of readdirSync(plugin, { recursive: true })) {
     if (!entry.endsWith(".mjs")) continue;
     const file = join(plugin, entry);
@@ -99,7 +91,7 @@ for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"], [
   }
 }
 
-for (const [plugin, name] of [[directory, "cruma-io"], [local, "cruma-local"], [cloud, "cruma-cloud"], [retired, "cruma"]]) {
+for (const [plugin, name] of [[directory, "cruma-io"], [cloud, "cruma-cloud"], [retired, "cruma"]]) {
   const versions = [".claude-plugin/plugin.json", "plugin.json"].map((file) => json(plugin, file).version);
   if (new Set(versions).size !== 1 || !versions[0]) failures.push(`${name} manifest versions differ or are missing`);
   // The directory's automated review blocks on its UNKNOWN_KEY finding for privacyPolicyUrl, so the
@@ -118,14 +110,23 @@ const cloudClaude = Object.keys(json(cloud, ".mcp.json").mcpServers ?? {});
 const cloudCodex = Object.keys(json(cloud, "mcp.json").mcpServers);
 if (cloudClaude.join() !== "cruma-cloud" || cloudCodex.join() !== "cruma-cloud") failures.push("cruma-cloud manifests must declare only `cruma-cloud`");
 const marketplace = json(root, ".claude-plugin/marketplace.json");
-for (const name of ["cruma", "cruma-io", "cruma-local", "cruma-cloud"]) {
+for (const name of ["cruma", "cruma-io", "cruma-cloud"]) {
   if (marketplace.plugins.find((plugin) => plugin.name === name)?.source !== `./plugins/${name}`) failures.push(`marketplace ${name} source must be ./plugins/${name}`);
 }
 if (!marketplace.plugins.find((plugin) => plugin.name === "cruma-io")?.relevance) failures.push("marketplace cruma-io entry must keep its relevance block");
-if (marketplace.plugins.find((plugin) => plugin.name === "cruma-local")?.relevance) failures.push("marketplace cruma-local entry must not carry relevance; only cruma-io is suggested");
+// A renamed name is not listed (nobody can newly install it) and resolves to a listed plugin: Claude Code
+// follows `renames` for an existing install, rewrites its settings to the target and installs the target.
+// scripts/check-renames.mjs proves that move with the pinned Claude Code.
+const listedNames = new Set(marketplace.plugins.map((plugin) => plugin.name));
+const renames = marketplace.renames ?? {};
+for (const [from, to] of Object.entries(renames)) {
+  if (listedNames.has(from)) failures.push(`marketplace renamed name ${from} must not be listed in plugins`);
+  if (!listedNames.has(to)) failures.push(`marketplace rename ${from} must point at a listed plugin, not ${to}`);
+}
+if (renames["cruma-local"] !== "cruma-io") failures.push("marketplace must rename cruma-local to cruma-io");
 for (const plugin of marketplace.plugins) if ("version" in plugin) failures.push(`marketplace entry ${plugin.name} must not set version`);
 
-// Published names are permanent migration handles. A full history is required so a shallow
+// Published names are permanent migration handles: each stays listed or is a `renames` key. A full history is required so a shallow
 // checkout can never silently bless the removal of an alias that predates its boundary.
 if (git("rev-parse", "--is-shallow-repository") === "true") {
   failures.push("git history is shallow; fetch full history so published marketplace names can be checked");
@@ -140,15 +141,13 @@ if (git("rev-parse", "--is-shallow-repository") === "true") {
     }
     for (const plugin of historical.plugins ?? []) if (typeof plugin.name === "string") historicalNames.add(plugin.name);
   }
-  const currentNames = new Set(marketplace.plugins.map((plugin) => plugin.name));
   for (const name of [...historicalNames].sort()) {
-    if (!currentNames.has(name)) failures.push(`marketplace is missing previously published plugin name ${name}`);
+    if (!listedNames.has(name) && !Object.hasOwn(renames, name)) failures.push(`marketplace is missing previously published plugin name ${name} (keep it listed or add it to renames)`);
   }
 }
 
 const retiredAliases = [
   ["cruma", retired, "claude plugin uninstall cruma@cruma-plugin", "codex plugin remove cruma@cruma-plugin"],
-  ["cruma-local", local, "claude plugin uninstall cruma-local@cruma-plugin", "codex plugin remove cruma-local@cruma-plugin"],
 ];
 for (const [name, plugin, claudeUninstall, codexRemove] of retiredAliases) {
   const skill = readFileSync(join(plugin, "skills/agent/SKILL.md"), "utf8");
@@ -165,4 +164,4 @@ for (const [name, plugin, claudeUninstall, codexRemove] of retiredAliases) {
 if (existsSync(join(retired, ".mcp.json")) || existsSync(join(retired, "mcp.json"))) failures.push("retired cruma plugin must not ship an MCP server");
 
 if (failures.length) { console.error(failures.map((failure) => `check-plugin: ${failure}`).join("\n")); process.exit(1); }
-console.log(`check-plugin: ok (cruma-io ${count(directory)} files; cruma-local ${count(local)} files; cruma-cloud ${count(cloud)} files; cruma ${count(retired)} files)`);
+console.log(`check-plugin: ok (cruma-io ${count(directory)} files; cruma-cloud ${count(cloud)} files; cruma ${count(retired)} files)`);

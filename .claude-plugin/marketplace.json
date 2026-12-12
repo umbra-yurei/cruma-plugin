@@ -39,18 +39,14 @@
       }
     },
     {
-      "name": "cruma-local",
-      "source": "./plugins/cruma-local",
-      "description": "Retired: replaced by the `cruma-io` plugin, which bundles the same local MCP server. Update the marketplace, install `cruma-io`, then uninstall this one (`claude plugin marketplace update cruma-plugin`, `claude plugin install cruma-io@cruma-plugin`, `claude plugin uninstall cruma-local@cruma-plugin`); do not keep both, or two `cruma` servers answer. Its tools keep working until you switch.",
-      "homepage": "https://cruma.io",
-      "repository": "https://github.com/umbra-yurei/cruma-plugin"
-    },
-    {
       "name": "cruma-cloud",
       "source": "./plugins/cruma-cloud",
       "description": "Optional: Cruma's hosted MCP server for your Cruma account (plan, account tunnels, sites). Asks you to sign in. Not needed for local tunnels.",
       "homepage": "https://cruma.io",
       "repository": "https://github.com/umbra-yurei/cruma-plugin"
     }
-  ]
+  ],
+  "renames": {
+    "cruma-local": "cruma-io"
+  }
 }
