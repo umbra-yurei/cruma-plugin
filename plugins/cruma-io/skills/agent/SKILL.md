@@ -20,9 +20,10 @@ machine. By default it **attaches to the user's running Cruma agent** (the
 desktop app or a headless agent) through that agent's local socket. Through it
 you can change the whole running agent: sites, routes, middlewares and auth,
 processes, firewall/WAF rules, request recording and config. **When no agent
-runs, it starts a temporary anonymous session agent**; only then do shares go
-through an anonymous or temporary tunnel. The server starts with nothing
-exposed.
+runs, it starts a temporary session agent**; only then do shares go through a
+temporary agent. That agent serves on the tunnel this machine saved with
+`cruma auth login` when one is saved and no other Cruma agent runs; otherwise
+it is anonymous. The server starts with nothing exposed.
 
 When the `cruma` tools are in your tool list, use them, not shell commands.
 When they are not (Cruma was missing when the session started, or the skill
@@ -69,6 +70,13 @@ tunnel of their own, Sign in with Cruma (any `sign_in` access), or a custom
 domain. The user signs in themselves (`cruma auth login --yes`, or in
 the desktop app); never run sign-in for them.
 
+After `cruma auth login`, a session agent that starts while no other Cruma
+agent runs serves on the tunnel the login saved, with `account.state`
+`signed_in`. One that was already running stays on its anonymous tunnel: with
+the user's agreement, stop it with `stop_agent` (its shares end) and the next
+expose call starts it again on their tunnel. Check `account.state` in the
+result; do not assume.
+
 When a result's `account.state` is `anonymous`, tell the time limit **once**,
 from the typed `account` block (hand-off item 8).
 
@@ -92,8 +100,10 @@ before you call it.
 
 The tools start attached either to the sole running user agent, or to a
 **temporary session agent** when no user agent or several user agents run. The
-temporary agent is an anonymous tunnel that your windows share and that holds
-nothing the user saved. Read `attached` from `list_agents`; do not assume which
+temporary agent is shared by your windows and holds nothing the user saved. It
+is on the machine's saved tunnel when it started with no other Cruma agent
+running and the machine is signed in, and anonymous otherwise; `account.state`
+says which. Read `attached` from `list_agents`; do not assume which
 kind is attached.
 
 **Before the first share in a session**, call `list_agents` once (it reads

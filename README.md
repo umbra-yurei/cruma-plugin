@@ -6,7 +6,7 @@ Shares are public unless you protect them. A plain share needs no account.
 
 | Plugin | What it is | Who it is for |
 | --- | --- | --- |
-| `cruma-io` | The plugin, listed as "Cruma": one `agent` skill plus a bundled local MCP server (`cruma mcp`) that attaches to your running Cruma app or agent, or starts a temporary anonymous session agent when none runs. Installs Cruma on request. | Everyone |
+| `cruma-io` | The plugin, listed as "Cruma": one `agent` skill plus a bundled local MCP server (`cruma mcp`) that attaches to your running Cruma app or agent, or starts a temporary session agent when none runs (on the tunnel `cruma auth login` saved, else anonymous). Installs Cruma on request. | Everyone |
 | `cruma` | Retired skill-only name. Its skill tells existing installs how to move to `cruma-io`; it has no MCP server. | Existing installs only: move to `cruma-io` (below) |
 | `cruma-local` | Retired, replaced by `cruma-io` (same MCP server). Its tools keep working; its skill tells you to switch. | Existing installs only: move to `cruma-io` (below) |
 | `cruma-cloud` | Optional hosted MCP server for your Cruma account. | People who ask about their plan, tunnels and sites |
@@ -90,8 +90,10 @@ Homebrew, `/usr/local/bin`, `~/.local/bin`, the Windows Store alias, then
 `PATH`; the newest wins). `cruma mcp` attaches to your running Cruma agent
 through its local socket, so the coding agent works on that agent's sites,
 routes, middlewares and auth, processes, firewall/WAF rules, request recording
-and config; with no agent running it starts a temporary anonymous session
-agent. It exposes nothing until the coding agent calls a tool that does.
+and config; with no agent running it starts a temporary session agent, which
+serves on the tunnel this machine saved with `cruma auth login` when one is
+saved, and is anonymous otherwise. It exposes nothing until the coding agent
+calls a tool that does.
 
 The launcher passes `cruma mcp` only the environment variables named in
 `plugins/cruma-io/mcp/environment.mjs`, so a process the agent hosts for you
