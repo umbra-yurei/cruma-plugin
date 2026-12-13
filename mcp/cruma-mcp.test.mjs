@@ -41,7 +41,6 @@ test("buildEnvironment lists exact names, never prefixes", () => {
 test("plugin entries read only named environment values", () => {
   for (const file of [
     "../plugins/cruma-io/mcp/cruma-mcp.mjs",
-    "../plugins/cruma-local/mcp/cruma-mcp.mjs",
     "../plugins/cruma-cloud/hooks/session-context.mjs",
   ]) {
     const source = readFileSync(new URL(file, import.meta.url), "utf8");
@@ -129,7 +128,7 @@ function startedArgs(version) {
 }
 
 test("the launcher hands `cruma mcp` the fixed origin flag, and the configs pass the launcher no arguments", () => {
-  for (const plugin of ["cruma-io", "cruma-local"]) {
+  for (const plugin of ["cruma-io"]) {
     for (const [file, key] of [[".mcp.json", "cruma"], ["mcp.json", "cruma"]]) {
       const parsed = JSON.parse(readFileSync(new URL(`../plugins/${plugin}/${file}`, import.meta.url), "utf8"));
       const args = (parsed.mcpServers ?? parsed)[key].args;
