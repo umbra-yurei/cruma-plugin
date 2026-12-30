@@ -89,7 +89,7 @@ before you call it.
 | --- | --- |
 | A plain share of a port or folder | `expose_local_port` / `expose_local_directory` with a `name` |
 | Password protection | `access` with a password on the expose call; on an existing site a `basic_auth` middleware through `upsert_frontend` (read `middleware_model`) |
-| Sign in with Cruma (signed-in agent only) | `access: {type: sign_in}` on the expose call; narrow with `emails`, `email_domains`, `organization` |
+| Sign in with Cruma (signed-in agent only) | `access: {type: sign_in}` on the expose call; narrow with `emails`, `email_domains`, `organization` (name or public id of one of the user's organizations) |
 | IP allowlist | `access` with allowed networks on the expose call |
 | "Show me the last requests" | `set_request_recording`, then `list_recorded_requests` / `inspect_recorded_request` |
 | An app that is not running yet | `upsert_process`, then `upsert_frontend` with `process_id` |
